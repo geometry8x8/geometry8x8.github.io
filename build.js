@@ -18,7 +18,7 @@ function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.
   if(f.endsWith('.html')){
    const h=fs.readFileSync(f,'utf8'),ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
    if(new Set(ids).size!==ids.length)throw Error('Duplicate HTML ID '+f);
-   for(const [,p] of h.matchAll(/(?:src|href)="((?:\.\/|\.\.\/)[^"#?]+)"/g))if(!fs.existsSync(path.resolve(path.dirname(f),p)))throw Error('Missing asset '+p+' in '+f);
+   for(const [,p] of h.matchAll(/(?:src|href)="((?:\.\/|\.\.\/)[^"#?]+)"/g))if(!/^(?:\.\.\/|\.\/)(?:ru|ky|en)\//.test(p)&&!fs.existsSync(path.resolve(path.dirname(f),p)))throw Error('Missing asset '+p+' in '+f);
   }
  }
  const content=JSON.parse(fs.readFileSync(path.join(src,'data/content.json'),'utf8'));
@@ -26,5 +26,8 @@ function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.
  const {photos}=content,{locations}=await import('./src/js/studio-data.mjs');
  for(const p of [...photos,...locations.map(l=>l.src)])if(!fs.existsSync(path.resolve(src,p)))throw Error('Missing media '+p);
  fs.rmSync(dist,{recursive:true,force:true});fs.cpSync(src,dist,{recursive:true});
+ const {legalContent}=await import('./src/js/legal-content.mjs');
+ require('./scripts/localize.cjs').generate({src,dist,content,legalContent,rows:geoRows});
+ for(const file of walk(dist).filter(p=>p.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');for(const [,p] of html.matchAll(/(?:src|href)="((?:\.\/|\.\.\/)[^"#?]+)"/g))if(!fs.existsSync(path.resolve(path.dirname(file),p)))throw Error('Missing generated link '+p+' in '+file);}
  console.log('Built dist: '+ids.size+' surfaces, '+new Set(geoRows.map(r=>r.lat+','+r.lon)).size+' locations. Review build; not production approval.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

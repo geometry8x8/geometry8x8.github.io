@@ -151,3 +151,5 @@ body{min-height:100vh}.head{z-index:30}.head nav a:focus-visible{outline:2px sol
 @media(max-width:900px){.journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.journey-grid,.guide-grid{grid-template-columns:1fr}.faq-item p{padding-right:4px}.guide-panel .btn,.faq-action .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.faq-plus::after{transition:none}}
+
+.locale-links{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px}.locale-links a{color:var(--muted);text-decoration:underline;text-underline-offset:4px}.locale-links a[aria-current=page]{color:var(--ink);font-weight:700;text-decoration-color:var(--red)}.legal-center>.locale-links{margin-top:24px}

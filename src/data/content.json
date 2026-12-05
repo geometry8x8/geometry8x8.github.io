@@ -1150,6 +1150,31 @@
       "Поверхности",
       "Беттер",
       "Surfaces"
+    ],
+    [
+      "Для интерактивного каталога и студии необходим JavaScript.",
+      "Интерактивдүү каталог жана студия үчүн JavaScript керек.",
+      "JavaScript is required for the interactive catalogue and studio."
+    ],
+    [
+      "Цифровая стела",
+      "Санариптик стела",
+      "Digital pylon"
+    ],
+    [
+      "Изучить формат ↗",
+      "Форматты көрүү ↗",
+      "Explore format ↗"
+    ],
+    [
+      "Ваш бренд в пространстве города. Выберите рекламный формат, локации или начните с бизнес-задачи.",
+      "Сиздин бренд шаар мейкиндигинде. Жарнама форматын, жайларды тандаңыз же бизнес максаттан баштаңыз.",
+      "Your brand in the urban landscape. Choose a format, explore locations or start with a business goal."
+    ],
+    [
+      "Языковые версии",
+      "Тил нускалары",
+      "Language versions"
     ]
   ],
   "modes": {
@@ -1262,5 +1287,31 @@
     "./assets/media-04.webp",
     "./assets/media-05.webp",
     "./assets/media-06.webp"
-  ]
+  ],
+  "seo": {
+    "home": {
+      "title": [
+        "ГЕОМЕТРИЯ — цифровая наружная реклама в Кыргызстане",
+        "ГЕОМЕТРИЯ — Кыргызстандагы санариптик тышкы жарнама",
+        "GEOMETRY — Digital out-of-home advertising in Kyrgyzstan"
+      ],
+      "description": [
+        "Геометрия: цифровая наружная реклама в Кыргызстане. Изучите рекламные форматы и карту поверхностей, примерьте креатив и подготовьте запрос на размещение.",
+        "Геометрия: Кыргызстандагы санариптик тышкы жарнама. Жарнама форматтарын жана беттердин картасын көрүп, макетиңизди сынап, жайгаштыруу боюнча сурам даярдаңыз.",
+        "GEOMETRY: digital out-of-home advertising in Kyrgyzstan. Explore screen formats and locations, preview your creative and prepare a placement brief."
+      ]
+    },
+    "legal": {
+      "title": [
+        "ГЕОМЕТРИЯ — правовая информация",
+        "ГЕОМЕТРИЯ — укуктук маалымат",
+        "GEOMETRY — Legal information"
+      ],
+      "description": [
+        "Правовая информация сайта ОсОО «Геометрия»: конфиденциальность, условия использования и правила работы с рекламными материалами. Документы предварительные.",
+        "«Геометрия» ЖЧКсынын сайтынын укуктук маалыматы: купуялуулук, колдонуу шарттары жана жарнама материалдары менен иштөө эрежелери. Документтер алдын ала даярдалган.",
+        "Legal information for GEOMETRY: privacy, terms of use and creative material guidelines. Draft documents."
+      ]
+    }
+  }
 }

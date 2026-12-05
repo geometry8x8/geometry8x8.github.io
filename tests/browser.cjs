@@ -19,6 +19,9 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
+  for(const [lang,question] of Object.entries({ru:'Сколько стоит размещение рекламы?',ky:'Жарнама жайгаштыруу канча турат?',en:'How much does advertising cost?'})){
+   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base+'/'+lang+'/');assert.equal(await nojs.locator('html').getAttribute('lang'),lang);assert.equal(await nojs.locator('#faq-1 summary span').first().innerText(),question);assert.equal(await nojs.locator('#stats-surfaces').innerText(),'38');assert.equal(await nojs.locator('meta[name=robots]').getAttribute('content'),'noindex, follow');await nojs.locator('#legal-link').click();assert.equal(new URL(nojs.url()).pathname,'/'+lang+'/legal/');assert((await nojs.locator('#legal-body').innerText()).length>80);await nojs.close();
+  }
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
   assert.equal(await page.locator('#stats-surfaces').innerText(),'38');
@@ -138,9 +141,9 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   assert(!(await page.locator('#video-transport').isVisible()));
   await page.locator('#theme').click();const theme=await page.locator('body').getAttribute('data-theme');
   await page.locator('#language').click();await page.locator('[data-lang=ky]').click();
-  assert.equal(await page.locator('html').getAttribute('lang'),'ky');
+  assert.equal(await page.locator('html').getAttribute('lang'),'ky');assert.equal(new URL(page.url()).pathname,'/ky/');assert.equal(await page.locator('#geo-picked').innerText().then(x=>x.includes('2')),true);
   await page.locator('#language').click();await page.locator('[data-lang=en]').click();
-  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(new URL(page.url()).pathname,'/en/');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.lang==='en');
   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
@@ -165,12 +168,12 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+lang);
   }
   await page.locator('#legal-link').click();
-  await page.waitForURL('**/legal/');await page.waitForSelector('#legal-nav a');
+  await page.waitForURL('**/en/legal/');await page.waitForSelector('#legal-nav a');
   await page.locator('#menu-toggle').click();assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');
   assert.equal(await page.locator('#legal-nav a').count(),6);
   await page.locator('#legal-nav a[href="#terms"]').click();
   await page.waitForFunction(()=>document.querySelector('#legal-title').textContent==='Terms of use');
-  await page.locator('#legal-back').click();await page.waitForURL('**/#top');
+  await page.locator('#legal-back').click();await page.waitForURL('**/en/#top');
   assert.deepEqual(errors,[]);
   console.log('Browser smoke test passed: catalog, filter, sector, shortlist, download, creative, locales, theme, layout, legal pages. Tiles are mocked, not a live provider test.');
  }finally{await browser?.close();server.close();}

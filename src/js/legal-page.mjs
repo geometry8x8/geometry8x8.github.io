@@ -1,3 +1,4 @@
+import {createLocaleRoutes, collectTranslations, applyMetadata} from './locale-routes.mjs';
 import {initMobileMenu} from './mobile-menu.mjs';
 import {texts} from './content.mjs';
 import {legalContent} from './legal-content.mjs';
@@ -6,14 +7,14 @@ const mobileMenu=initMobileMenu($('.head'));
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const langs={ru:0,ky:1,en:2},dictionary=new Map(texts.map(x=>[x[0],x]));
-let language=get('gmtr-language')||'ru';if(!(language in langs))language='ru';
+const localeRoutes=createLocaleRoutes('legal');
+let language=localeRoutes.language();if(!(language in langs))language='ru';
 let theme=get('gmtr-theme');if(!['day','night'].includes(theme))theme=matchMedia('(prefers-color-scheme:dark)').matches?'night':'day';
 const pick=a=>a[langs[language]],tr=x=>dictionary.has(x)?pick(dictionary.get(x)):x;
-const nodes=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-while(n=walker.nextNode()){if(n.parentElement.closest('script,svg'))continue;const key=n.nodeValue.trim();if(dictionary.has(key))nodes.push([n,key]);}
+const {bindings:nodes,attrs}=collectTranslations(document.body,dictionary);
 function render(){
  document.documentElement.lang=language;document.body.dataset.theme=theme;mobileMenu.localize(language);
- for(const [node,key] of nodes)node.nodeValue=tr(key);
+ for(const [node,key] of nodes)node.nodeValue=tr(key);for(const [el,attr,key] of attrs)el.setAttribute(attr,tr(key));localeRoutes.links(language);applyMetadata('legal',language);
  const b=$('#language'),current=$('[data-lang="'+language+'"]');
  b.innerHTML=current.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';
  b.setAttribute('aria-label',tr('Язык')+': '+current.querySelector('span').textContent);
@@ -28,8 +29,8 @@ function render(){
 const btn=$('#language'),menu=$('#language-menu');
 function close(){menu.hidden=true;btn.setAttribute('aria-expanded','false');}
 btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)$('[data-lang="'+language+'"]').focus();});
-$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{language=b.dataset.lang;render();close();btn.focus();}));
+$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{language=b.dataset.lang;localeRoutes.navigate(language);render();close();btn.focus();}));
 document.addEventListener('click',e=>{if(!e.target.closest('.language-wrap'))close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();btn.focus();}});
 $('#theme').addEventListener('click',()=>{theme=theme==='night'?'day':'night';render();});
-window.addEventListener('hashchange',render);render();
+localeRoutes.normalize(language);window.addEventListener('hashchange',render);window.addEventListener('popstate',()=>{language=localeRoutes.language();render();});render();
