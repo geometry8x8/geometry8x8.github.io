@@ -18,9 +18,8 @@ import {createCityMap} from './city-map.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const mobileMenu=initMobileMenu($('.head'));
 const smartHeader=initSmartHeader($('#header-shell'),$('#back-top'));
-$('#stats-surfaces').textContent=inventoryError?'—':geoRows.length;
-$('#stats-locations').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.lat+','+x.lon)).size;
-$('#stats-cities').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.city)).size;
+function renderStats(){$('#stats-surfaces').textContent=inventoryError?'—':geoRows.length;$('#stats-locations').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.lat+','+x.lon)).size;$('#stats-cities').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.city)).size;}
+renderStats();
 
 
 
@@ -108,7 +107,7 @@ const groupFor=x=>geoRows.filter(y=>y.city===x.city&&y.address===x.address);
 const geoLabel=x=>{const g=groupFor(x);return x.address+(g.length>1?' · '+geoT('surface')+' '+(g.findIndex(y=>y.id===x.id)+1):'');};
 const cityMap=createCityMap($('#geo-map'),{
  onSelect:x=>geoSelect(x,true,true),
- onStatus:status=>{const e=$('#geo-map-status');e.textContent=status?geoT(status):'';e.hidden=!status;},
+ onStatus:status=>{const e=$('#geo-map-status');e.textContent=status?geoT(status):'';$('#geo-map-notice').hidden=!status;$('#geo-map-retry').hidden=!['mapError','mapPartial'].includes(status);},
  label:geoLabel
 });
 
@@ -163,12 +162,13 @@ const oldPreview=renderPreview;renderPreview=function(){oldPreview();const f=scr
 
 const compare=createCompare({dialog:$('#compare'),buttons:[$('#geo-compare'),$('#studio-compare')],tr,getSurfaces:()=>geoRows.filter(x=>geoPicked.has(x.id)).map(x=>({...x,label:geoLabel(x),format:geoType(x)})),getFrame:()=>media.frame(),getMetadata:()=>media.metadata(),getFit:()=>$('#preview-fit').value,pauseVideo:()=>$('#preview-video').pause(),onStudio:()=>$('#preview').scrollIntoView({block:'start'}),onCampaign:()=>campaign.open($('#geo-brief'),{step:1})});
 function renderGeo(){
- const dataStatus=$('#geo-data-status');dataStatus.hidden=!inventoryError;dataStatus.textContent=geoT('dataError');
+ const dataStatus=$('#geo-data-status');$('#geo-recovery').hidden=!inventoryError;dataStatus.textContent=geoT('dataError');
  for(const e of $$('[data-g]'))e.textContent=geoT(e.dataset.g);
  const a=gcity.value,b=gtype.value;
  gcity.replaceChildren(new Option(geoT('all'),''),...Array.from(new Set(geoRows.map(x=>x.city))).sort().map(x=>new Option(x,x)));
  gtype.replaceChildren(new Option(geoT('all'),''),new Option(geoT('pylon'),'Стела'),new Option(geoT('roof'),'Кровля'));
  gcity.value=a;gtype.value=b;gsearch.placeholder=geoT('search');
+ for(const el of [gcity,gtype,gsearch,$('#geo-reset')])el.disabled=inventoryError;
  $('#geo-map').setAttribute('aria-label',geoT('mapLabel'));
  for(const [id,key] of [['geo-plus','zoomIn'],['geo-minus','zoomOut'],['geo-fit','fit'],['geo-full',mapExpanded()?'exit':'full']]){const b=$('#'+id);b.setAttribute('aria-label',geoT(key));b.title=geoT(key);}
  geoPlot();geoDetail();geoList();geoBasket();cityMap.refreshStatus();
@@ -184,6 +184,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapShell.classList.
 for(const e of [gcity,gtype])e.addEventListener('change',geoRefresh);
 gsearch.addEventListener('input',geoRefresh);
 $('#geo-reset').addEventListener('click',()=>{gcity.value='';gtype.value='';gsearch.value='';geoRefresh();});
+$('#geo-map-retry').addEventListener('click',()=>cityMap.retry());
+$('#geo-data-retry').addEventListener('click',async()=>{const b=$('#geo-data-retry');b.disabled=true;$('#geo-data-status').textContent=geoT('dataLoading');try{geoRows=await loadInventory();inventoryError=false;renderStats();renderGeo();geoFit();surfaceLinks.openFromHash();if(!location.hash.startsWith('#surface='))gcity.focus({preventScroll:true});}catch{inventoryError=true;$('#geo-data-status').textContent=geoT('dataError');}finally{b.disabled=false;}});
 $('#geo-plus').addEventListener('click',()=>cityMap.zoom(1));
 $('#geo-minus').addEventListener('click',()=>cityMap.zoom(-1));
 $('#geo-fit').addEventListener('click',()=>geoFit());

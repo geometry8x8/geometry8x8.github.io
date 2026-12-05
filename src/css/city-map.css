@@ -44,3 +44,5 @@ body[data-theme=night] #geo-map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .surface-share-panel input{width:100%;min-width:0;padding:10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;font-size:12px}
 .surface-share-panel .btn{min-height:44px}.surface-share-panel .note{margin:0;overflow-wrap:anywhere}
 #geo-link-status:not([hidden]){padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:5px;margin:0 0 12px}
+
+.geo-recovery{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-left:3px solid var(--red)}.geo-recovery[hidden]{display:none}.geo-recovery .note{margin:0}.geo-recovery .btn,.geo-map-status .btn{min-height:44px}.geo-map-status p{margin:0}.geo-map-status .btn{pointer-events:auto;margin-top:8px}.geo-map-status .btn[hidden]{display:none}

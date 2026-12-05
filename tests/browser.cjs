@@ -195,6 +195,15 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.waitForFunction(()=>document.querySelector('#legal-title').textContent==='Terms of use');
   await page.locator('#legal-back').click();await page.waitForURL('**/en/#top');
   assert.deepEqual(errors,[]);
+  const failure=await browser.newPage({viewport:{width:1440,height:900}});const faults=[];failure.on('pageerror',e=>faults.push(e.message));
+  let inventoryFails=true,tileFails=true;
+  await failure.route('**/data/inventory.geojson',r=>inventoryFails?r.fulfill({status:503,body:'unavailable'}):r.continue());
+  await failure.route('https://tile.openstreetmap.org/**',r=>tileFails?r.abort():r.fulfill({status:200,contentType:'image/png',body:tile}));
+  await failure.goto(base+'/ru/');await failure.locator('#geo-data-retry').waitFor({state:'visible'});assert.equal(await failure.locator('#stats-surfaces').innerText(),'—');assert(await failure.locator('#geo-city').isDisabled());
+  inventoryFails=false;await failure.locator('#geo-data-retry').click();await failure.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);assert(await failure.locator('#geo-recovery').isHidden());assert.equal(await failure.locator('#stats-surfaces').innerText(),'38');
+  await failure.locator('#geo-map').scrollIntoViewIfNeeded();await failure.locator('#geo-map-retry').waitFor({state:'visible'});
+  await failure.locator('#geo-city').selectOption('Балыкчы');await failure.locator('.geo-row').first().click();await failure.locator('#geo-detail .primary').click();assert((await failure.locator('#geo-picked').innerText()).includes('1'));
+  tileFails=false;await failure.locator('#geo-map-retry').click();await failure.waitForFunction(()=>document.querySelector('#geo-map-notice').hidden);assert((await failure.locator('#geo-picked').innerText()).includes('1'));assert.deepEqual(faults,[]);await failure.close();
   console.log('Browser smoke test passed: catalog, filter, sector, shortlist, download, creative, locales, theme, layout, legal pages. Tiles are mocked, not a live provider test.');
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

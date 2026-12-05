@@ -44,15 +44,15 @@ export function createCityMap(host,{onSelect,onStatus,label}){
  function focusNow(row){if(!map)return;map.stop();map.setView(at(row),Math.max(18,map.getZoom()),{animate:false});}
  function init(){
   if(map)return;
-  if(!window.L){report('mapError');return;}
+  if(!window.L){report('mapLibraryError');return;}
   map=L.map(host,{zoomControl:false,scrollWheelZoom:true,zoomAnimation:false,minZoom:3,maxZoom:19,attributionControl:true,keyboard:true});
   map.attributionControl.setPrefix(false);
   map.setView([42.8746,74.5698],12);
   tiles=L.tileLayer(TILE_URL,{maxZoom:19,attribution:TILE_ATTR,referrerPolicy:'strict-origin-when-cross-origin',updateWhenIdle:true,keepBuffer:1});
   tiles.on('loading',()=>{failed=0;loaded=0;report('loading');});
-  tiles.on('tileload',()=>{loaded++;if(status==='loading'||status==='mapError')report('');});
-  tiles.on('tileerror',()=>{failed++;if(!loaded)report('mapError');});
-  tiles.on('load',()=>report(failed&&!loaded?'mapError':''));
+  tiles.on('tileload',()=>{loaded++;if(!failed&&(status==='loading'||status==='mapError'))report('');});
+  tiles.on('tileerror',()=>{failed++;if(!loaded)report('mapError');else report('mapPartial');});
+  tiles.on('load',()=>report(failed?(loaded?'mapPartial':'mapError'):''));
   tiles.addTo(map);sectors=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);
   map.on('moveend zoomend',paint);
   if(focusRow)focusNow(focusRow);else if(pendingFit)fitNow(fitRows||rows);
@@ -67,6 +67,7 @@ export function createCityMap(host,{onSelect,onStatus,label}){
   focus(x){focusRow=x;if(map){focusNow(x);focusRow=null;}},
   zoom(delta){if(!map){visible=true;init();}if(map)map.setZoom(map.getZoom()+delta);},
   invalidate(){map?.invalidateSize({pan:false});},
+  retry(){if(!map){visible=true;init();return;}failed=0;loaded=0;report('loading');tiles.redraw();},
   refreshStatus(){onStatus(status);}
  };
 }

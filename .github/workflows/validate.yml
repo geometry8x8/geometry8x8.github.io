@@ -17,6 +17,8 @@ jobs:
       - run: node build.js
       - name: Release quality and size budgets
         run: node tests/release-quality.cjs
+      - name: Security boundary check
+        run: node tests/security-boundary.cjs
       - name: Validate updates module
         run: node tests/updates.cjs
       - name: Inquiry API integration test

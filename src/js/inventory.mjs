@@ -22,7 +22,7 @@ export function parseInventory(doc){
  return [...rows.values()].map(row=>({...row,sector:sectors.get(row.id)}));
 }
 export async function loadInventory(){
- const response=await fetch(endpoint,{cache:'no-cache'});
+ const response=await fetch(endpoint,{cache:'no-cache',signal:AbortSignal.timeout(8000)});
  if(!response.ok)throw Error('Inventory unavailable: '+response.status);
  return parseInventory(await response.json());
 }
