@@ -107,7 +107,27 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   assert.equal(await page.locator('#photo-overlays canvas').count(),2);
   await page.locator('[data-view=model]').click();
   assert(await page.locator('#model-top').isVisible());
+  // W15: same creative snapshot on two inventory surfaces and local PNG export.
+  await page.locator('#geo-city').selectOption('Балыкчы');
+  await page.locator('#geo-list .geo-row').nth(1).click();
+  await page.locator('#geo-detail .primary').click();
+  await page.locator('#studio-compare').click();
+  assert(await page.locator('#compare').isVisible());
+  assert.equal(await page.locator('.compare-card').count(),2);
+  assert.equal(await page.locator('.compare-screen').count(),2);
+  assert((await page.locator('#compare-media').innerText()).includes('96 × 64 px'));
+  await page.locator('#compare-fit').selectOption('cover');
+  const previewDownload=page.waitForEvent('download');
+  await page.locator('.compare-save').first().click();
+  const png=await previewDownload;const bytes=await fs.promises.readFile(await png.path());
+  assert.equal(bytes.readUInt32BE(0),0x89504e47);assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),1000);
+  await page.locator('#compare-campaign').click();assert(await page.locator('#brief').isVisible());
+  assert.equal(await page.locator('#campaign-surfaces p').count(),2);
+  await page.locator('#brief .close').click();
   await page.locator('#preview-reset').click();
+  await page.locator('#geo-compare').click();
+  assert(await page.locator('.compare-save').first().isDisabled());
+  await page.locator('#compare .close').click();
   assert(!(await page.locator('#creative-check').isVisible()));
   assert(!(await page.locator('#video-transport').isVisible()));
   await page.locator('#theme').click();const theme=await page.locator('body').getAttribute('data-theme');
