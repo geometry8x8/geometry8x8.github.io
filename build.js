@@ -28,7 +28,8 @@ function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.
  fs.rmSync(dist,{recursive:true,force:true});fs.cpSync(src,dist,{recursive:true});
  const {legalContent}=await import('./src/js/legal-content.mjs');
  const {validateUpdates,updateMarkup}=await import('./src/js/updates.mjs');validateUpdates(content.updates);
- require('./scripts/localize.cjs').generate({src,dist,content,legalContent,rows:geoRows,updateMarkup});
+ const {geoLex}=await import('./src/js/map-content.mjs');
+ require('./scripts/localize.cjs').generate({src,dist,content,legalContent,rows:geoRows,updateMarkup,geoLex});
  for(const file of walk(dist).filter(p=>p.endsWith('.html'))){const html=fs.readFileSync(file,'utf8');for(const [,p] of html.matchAll(/(?:src|href)="((?:\.\/|\.\.\/)[^"#?]+)"/g))if(!fs.existsSync(path.resolve(path.dirname(file),p)))throw Error('Missing generated link '+p+' in '+file);}
  console.log('Built dist: '+ids.size+' surfaces, '+new Set(geoRows.map(r=>r.lat+','+r.lon)).size+' locations. Review build; not production approval.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

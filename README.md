@@ -35,3 +35,5 @@ GEOMETRY Compare: выберите минимум две поверхности,
 Сквозная проверка формы: `node tests/inquiry-browser.cjs` после сборки и установки Playwright/Chromium. Запускается в CI, использует только синтетические данные и временное хранилище.
 
 2.0 RC1: smart header, back-to-top, пауза только на карусели; модуль обновлений скрыт при пустом `content.json.updates`. Правила наполнения — docs/network-updates.md. Production не изменяется.
+
+RC2: `node tests/release-quality.cjs` — структурные проверки и бюджеты; `node tests/accessibility.cjs` — первичный axe-core аудит. Отчёты сохраняются в reports/ вне dist. См. docs/release-readiness.md. Не считать автоматические проверки полной приёмкой.

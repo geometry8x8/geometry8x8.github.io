@@ -10,7 +10,7 @@ export function parseInventory(doc){
   if(f.type!=='Feature'||typeof f.id!=='string'||!f.id||ids.has(f.id)||!p||!g)throw Error('Invalid inventory feature');
   ids.add(f.id);
   if(p.kind==='surface'&&g.type==='Point'){
-   if(!coord(g.coordinates)||!p.city||!p.address||!['Стела','Кровля'].includes(p.type)||!Number.isFinite(p.bearing)||p.bearing<0||p.bearing>=360||typeof p.estimated!=='boolean'||!Number.isInteger(p.w)||!Number.isInteger(p.h)||p.w<0||p.h<0||Boolean(p.w)!==Boolean(p.h))throw Error('Invalid surface '+f.id);
+   if(!coord(g.coordinates)||typeof p.city!=='string'||!p.city.trim()||typeof p.address!=='string'||!p.address.trim()||typeof p.temporary!=='boolean'||!/^[A-Za-z0-9_-]{1,128}$/.test(f.id)||typeof p.landmark!=='string'||!['Стела','Кровля'].includes(p.type)||!Number.isFinite(p.bearing)||p.bearing<0||p.bearing>=360||typeof p.estimated!=='boolean'||!Number.isInteger(p.w)||!Number.isInteger(p.h)||p.w<0||p.h<0||Boolean(p.w)!==Boolean(p.h))throw Error('Invalid surface '+f.id);
    rows.set(f.id,{id:f.id,temporary:p.temporary===true,city:p.city,address:p.address,landmark:p.landmark||'',type:p.type,bearing:p.bearing,estimated:p.estimated,w:p.w,h:p.h,lon:g.coordinates[0],lat:g.coordinates[1]});
   }else if(p.kind==='sector'&&g.type==='Polygon'){
    const ring=g.coordinates?.[0];if(typeof p.surface_id!=='string'||sectors.has(p.surface_id)||g.coordinates.length!==1||!Array.isArray(ring)||ring.length<4||!ring.every(coord)||JSON.stringify(ring[0])!==JSON.stringify(ring.at(-1)))throw Error('Invalid sector '+f.id);

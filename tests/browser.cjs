@@ -20,11 +20,12 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
   for(const [lang,question] of Object.entries({ru:'Сколько стоит размещение рекламы?',ky:'Жарнама жайгаштыруу канча турат?',en:'How much does advertising cost?'})){
-   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base+'/'+lang+'/');assert.equal(await nojs.locator('html').getAttribute('lang'),lang);assert.equal(await nojs.locator('#faq-1 summary span').first().innerText(),question);assert.equal(await nojs.locator('#stats-surfaces').innerText(),'38');assert.equal(await nojs.locator('meta[name=robots]').getAttribute('content'),'noindex, follow');await nojs.locator('#legal-link').click();assert.equal(new URL(nojs.url()).pathname,'/'+lang+'/legal/');assert((await nojs.locator('#legal-body').innerText()).length>80);await nojs.close();
+   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base+'/'+lang+'/');assert.equal(await nojs.locator('html').getAttribute('lang'),lang);assert.equal(await nojs.locator('#faq-1 summary span').first().innerText(),question);assert.equal(await nojs.locator('#stats-surfaces').innerText(),'38');assert((await nojs.locator('#network h2').innerText()).trim().length>4);assert.equal(await nojs.locator('main').count(),1);assert.equal(await nojs.locator('.skip-link').count(),1);assert.equal(await nojs.locator('meta[name=robots]').getAttribute('content'),'noindex, follow');await nojs.locator('#legal-link').click();assert.equal(new URL(nojs.url()).pathname,'/'+lang+'/legal/');assert((await nojs.locator('#legal-body').innerText()).length>80);assert.equal(await nojs.locator('main').count(),1);await nojs.close();
   }
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
   assert(await page.locator('#inquiry-send').isHidden());
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
+  await page.locator('.skip-link').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'top');
   assert.equal(await page.locator('#motion').count(),0);assert(await page.locator('#showcase-play').isVisible());assert(await page.locator('#updates').isHidden());
   await page.locator('#showcase-play').click();assert.equal(await page.locator('#showcase-play').getAttribute('aria-pressed'),'true');await page.locator('#showcase-play').click();
   await page.locator('#headline').click();await page.mouse.move(100,400);
