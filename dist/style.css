@@ -90,3 +90,15 @@
 .kp-heading{margin-top:2.8rem;margin-bottom:.8rem}
 @media(max-width:780px){.inventory-layout{grid-template-columns:1fr}#geo-map{height:370px}.inventory-panel{height:auto;max-height:420px}}
 @media(max-width:560px){.map-intro{flex-direction:column}.map-controls{grid-template-columns:1fr 1fr}.map-controls>button{grid-column:1/-1}#geo-map{height:325px}}
+
+/* V2: task-led navigation and responsive editorial cards. */
+.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.goal-card{position:relative;isolation:isolate;min-height:275px;display:flex;flex-direction:column;align-items:flex-start;gap:1rem;padding:clamp(1.2rem,2.5vw,2rem);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#202127,#15161a)}
+.goal-card::before{content:"";position:absolute;z-index:-1;right:-35px;top:-40px;width:145px;height:145px;transform:rotate(45deg);border:1px solid #ff4b4b55;background:linear-gradient(135deg,#ff4b4b18,transparent)}
+.goal-card h3{font-size:clamp(1.6rem,2.5vw,2.35rem);max-width:15ch;line-height:1.04}
+.goal-card p,.solution-note{color:var(--muted)}.goal-card .button{margin-top:auto}.goal-index{font-size:.77rem;letter-spacing:.12em;font-weight:750;color:#ffaaa3}.solution-note{font-size:.85rem;margin-top:1rem}
+.map-controls{grid-template-columns:1fr 1fr 1.5fr auto}
+.catalog-tools{grid-template-columns:2fr 1fr}
+@media(max-width:920px){.goal-grid{grid-template-columns:1fr}.goal-card{min-height:0}.map-controls{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.head{flex-wrap:wrap;gap:.4rem;padding-block:.35rem}.head nav{display:flex;order:3;width:100%;overflow-x:auto;gap:1rem;white-space:nowrap;padding:.15rem 0}.head nav a{display:inline-flex;align-items:center;min-height:44px}.section{scroll-margin-top:8rem}.hero{scroll-margin-top:8rem}.goal-card{border-radius:9px}.catalog-tools{grid-template-columns:1fr}.map-controls{grid-template-columns:1fr 1fr}.map-controls>.field:has(#map-search),.map-controls>button{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.goal-card{transition:border-color .2s,transform .2s}.goal-card:hover{border-color:var(--accent);transform:translateY(-3px)}}

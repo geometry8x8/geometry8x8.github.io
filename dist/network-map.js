@@ -1,6 +1,6 @@
 "use strict";
 (async function(){
-const host=$("geo-map"), note=$("map-notice"), locationPane=$("map-location"), list=$("map-list"), city=$("map-city"), search=$("map-search");
+const host=$("geo-map"), note=$("map-notice"), locationPane=$("map-location"), list=$("map-list"), city=$("map-city"), type=$("map-format"), search=$("map-search");
 let map=null,markerLayer=null,sectorLayer=null;
 let locations=[],sectors=new Map(),loc=null,face=null;
 function textNote(value){note.textContent=value;note.hidden=!value;}
@@ -8,7 +8,7 @@ function locLabel(item){return item.properties.city+" · "+item.properties.addre
 function latLon(item){return [item.geometry.coordinates[1],item.geometry.coordinates[0]];}
 function filtered(){
   const query=norm(search.value);
-  return locations.filter(x=>(!city.value||x.properties.city===city.value)&&(!query||norm([locLabel(x),...x.properties.surfaces.map(y=>y.name)].join(" ")).includes(query)));
+  return locations.filter(x=>(!city.value||x.properties.city===city.value)&&(!type.value||x.properties.surfaces.some(p=>p.format===type.value))&&(!query||norm([locLabel(x),...x.properties.surfaces.map(y=>y.name)].join(" ")).includes(query)));
 }
 function fit(){
   if(!map)return;
@@ -108,6 +108,9 @@ try{
   locations=features.filter(f=>f.geometry.type==="Point");
   sectors=new Map(features.filter(f=>f.geometry.type==="Polygon").map(f=>[f.id,f]));
   const cities=[...new Set(locations.map(f=>f.properties.city))].sort((a,b)=>a.localeCompare(b,"ru"));
+  $("surface-total").textContent=locations.reduce((n,f)=>n+f.properties.surfaces.length,0);
+  $("location-total").textContent=locations.length;
+  $("city-total").textContent=cities.length;
   cities.forEach(c=>city.add(new Option(c,c)));
   const duplicateGroups=new Map();
   for(const f of locations){
@@ -139,9 +142,9 @@ try{
     textNote("Подложка карты недоступна. Локации можно выбрать в списке.");
     $("map-fit").disabled=true;
   }
-  city.addEventListener("change",refresh);let searchTimer;
+  city.addEventListener("change",refresh);type.addEventListener("change",refresh);let searchTimer;
   search.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(refresh,150);});
-  $("map-fit").addEventListener("click",()=>{city.value="";search.value="";loc=null;face=null;sectorLayer?.clearLayers();refresh();});
+  $("map-fit").addEventListener("click",()=>{city.value="";type.value="";search.value="";loc=null;face=null;sectorLayer?.clearLayers();refresh();});
   document.addEventListener("geometry-selection",surfaceToggles);
   refresh();
 }catch{

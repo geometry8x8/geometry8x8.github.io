@@ -15,7 +15,10 @@ const storage = "gmtr-kp-selection-v1";
 let saved = [];
 try { const value = JSON.parse(localStorage.getItem(storage)); if(Array.isArray(value)) saved=value; } catch {}
 const inventoryPoints=[];
-const allBriefPoints=()=>[...points,...inventoryPoints];
+const allBriefPoints=()=>[...inventoryPoints,...points];
+const countMap=()=>[...selected].filter(id=>id.startsWith("MAP-")).length;
+const countExamples=()=>[...selected].filter(id=>id.startsWith("KP")).length;
+const selectionSummary=()=>countMap()+" поверхностей · "+countExamples()+" пожеланий";
 const selected = new Set(saved.filter(id=>(typeof id==="string"&&/^MAP-[0-9a-f]{16}$/.test(id))||points.some(p=>p.id===id)));
 
 const norm = v => v.toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
@@ -43,16 +46,16 @@ function render() {
     const chosen=selected.has(p.id),row=el("article","entry live-entry");
     const img=el("img","address-photo");img.src="./photos/"+p.pic+".webp";img.alt="";img.loading="lazy";img.decoding="async";img.width=400;img.height=270;
     const desc=el("div","address-desc");desc.append(el("small","format-tag",p.format),el("h3","entry-title",p.name),el("small","",p.side));
-    row.append(img,desc,btn("button outline toggle",chosen?"В подборе":"Добавить",()=>toggle(p.id,"toggle"),{"aria-label":(chosen?"Убрать из подбора: ":"Добавить в подбор: ")+p.name+" · "+p.side,"aria-pressed":String(chosen),id:"toggle-"+p.id}));list.append(row);
+    row.append(img,desc,btn("button outline toggle",chosen?"Отмечено":"Хочу такой вариант",()=>toggle(p.id,"toggle"),{"aria-label":(chosen?"Убрать пожелание: ":"Отметить пожелание: ")+p.name+" · "+p.side,"aria-pressed":String(chosen),id:"toggle-"+p.id}));list.append(row);
   }
   document.querySelectorAll(".pick-count").forEach(n=>n.textContent=selected.size);
-  $("selection-text").textContent=selected.size?"Поверхностей в подборе: "+selected.size:"У вас пока нет выбранных поверхностей";
+  $("selection-text").textContent=selected.size?selectionSummary():"У вас пока нет выбранных поверхностей";
   const box=$("brief-selection");box.replaceChildren();
-  box.append(el("strong","",selected.size?"В подборе: "+selected.size:"Поверхности не выбраны. Описание можно подготовить без адресов."));
+  box.append(el("strong","",selected.size?selectionSummary():"Поверхности не выбраны. Описание можно подготовить без адресов."));
   if(selected.size){
     const ul=el("ul");
     for(const p of allBriefPoints().filter(p=>selected.has(p.id))){
-      const li=el("li");li.append(el("span","",p.name+" · "+p.side),btn("","Убрать",()=>toggle(p.id,"remove"),{"aria-label":"Убрать: "+p.name}));ul.append(li);
+      const li=el("li");li.append(el("span","",(p.id.startsWith("KP")?"Пожелание: ":"Поверхность: ")+p.name+" · "+p.side),btn("","Убрать",()=>toggle(p.id,"remove"),{"aria-label":"Убрать: "+p.name}));ul.append(li);
     }
     box.append(ul);
   }
@@ -66,6 +69,7 @@ let opener;
 document.querySelectorAll(".brief-open").forEach(b=>b.addEventListener("click",()=>{
   opener=b;$("feedback").textContent="";$("brief").showModal();focusBy("close");
 }));
+document.querySelectorAll(".goal-open").forEach(b=>b.addEventListener("click",()=>{opener=b;const n=$("notes");if(!n.value.trim())n.value=b.dataset.goal;else if(!n.value.includes(b.dataset.goal)){const v=n.value+"\n"+b.dataset.goal;if(v.length<=600)n.value=v;}$("feedback").textContent="";$("brief").showModal();focusBy("close");}));
 $("close").addEventListener("click",()=>$("brief").close());
 $("brief").addEventListener("close",()=>opener?.focus({preventScroll:true}));
 const form=$("brief-form");
@@ -74,8 +78,10 @@ function validateDates(){const a=$("start").value,b=$("end").value;$("end").min=
 function briefText(){
   validateDates();if(!form.reportValidity())return null;
   const date=id=>$(id).value?$(id).value.split("-").reverse().join("."):"не указано";
-  const selection=allBriefPoints().filter(p=>selected.has(p.id)).map(p=>p.name+" · "+p.side+" · "+p.format).join("\n");
-  return ["ГЕОМЕТРИЯ | Черновик заявки на размещение","Демонстрационная версия. Поверхности по данным реестра или КП; доступность и стоимость не подтверждены. Заявка не отправлена.","","Компания или проект: "+($("company").value.trim()||"не указано"),"Город: "+($("city").value.trim()||"не указан"),"Начало: "+date("start"),"Окончание: "+date("end"),"","Подбор:",selection||"Без выбранных поверхностей","","Цель и пожелания:",$("notes").value.trim()||"не указано"].join("\n");
+  const describe=p=>p.name+" · "+p.side+" · "+p.format+" · "+p.id;
+  const selection=inventoryPoints.filter(p=>selected.has(p.id)).map(describe).join("\n");
+  const examples=points.filter(p=>selected.has(p.id)).map(describe).join("\n");
+  return ["ГЕОМЕТРИЯ | Черновик заявки на размещение","Демонстрационная версия. Поверхности по данным реестра или КП; доступность и стоимость не подтверждены. Заявка не отправлена.","","Компания или проект: "+($("company").value.trim()||"не указано"),"Город: "+($("city").value.trim()||"не указан"),"Начало: "+date("start"),"Окончание: "+date("end"),"","Бюджет: "+($("budget").value.trim()||"не указан"),"","Поверхности из реестра:",selection||"Без выбранных поверхностей","","Пожелания из фотогалереи (не суммируются с поверхностями):",examples||"Нет","","Цель и пожелания:",$("notes").value.trim()||"не указано"].join("\n");
 }
 form.addEventListener("submit",e=>{
   e.preventDefault();const v=briefText();if(v===null)return;
