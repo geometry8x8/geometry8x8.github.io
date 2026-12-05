@@ -1,3 +1,4 @@
+import {createCampaignBuilder} from './campaign-builder.mjs';
 import {createCreativeMedia, checkCreative} from './creative-media.mjs';
 import {initShowcase} from './hero-showcase.mjs';
 import {texts,modes,formats,photos} from './content.mjs';
@@ -30,7 +31,7 @@ function renderMotion(){document.body.dataset.motion=paused||reduced.matches?'pa
 function renderMode(){document.body.classList.remove('mode-a','mode-b','mode-c');document.body.classList.add('mode-a');$('#headline').innerHTML=pick(modes.a[0]);$('#subline').textContent=pick(modes.a[1]);showcase.localize(language);}
 function renderFormat(){let f=formats[format];$$('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.format===format)));$('#format-title').textContent=pick(f[0]);$('#format-tag').textContent=pick(f[1]);$('#format-text').textContent=pick(f[2]);$('#format-img').src=photos[format];$('#format-img').alt=pick(f[0]);}
 function renderPin(){renderGeo();}
-function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();write('gmtr-language',language);}
+function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();campaign.refresh();write('gmtr-language',language);}
 const languageButton=$('#language'),languageMenu=$('#language-menu');
 function renderLangControl(){const b=$('[data-lang="'+language+'"]');languageButton.innerHTML=b.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';languageButton.setAttribute('aria-label',tr('Язык')+': '+b.querySelector('span').textContent);$$('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===language)));}
 function closeLang(focus=false){languageMenu.hidden=true;languageButton.setAttribute('aria-expanded','false');if(focus)languageButton.focus()}
@@ -38,7 +39,9 @@ languageButton.addEventListener('click',()=>{if(languageMenu.hidden){languageMen
 $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{language=b.dataset.lang;renderLanguage();closeLang(true)}));document.addEventListener('click',e=>{if(!e.target.closest('.language-wrap'))closeLang()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!languageMenu.hidden)closeLang(true)});
 $('#theme').addEventListener('click',()=>{theme=theme==='night'?'day':'night';renderTheme()});reduced.addEventListener('change',renderMotion);$('#motion').addEventListener('click',()=>{paused=!paused;renderMotion()});
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;renderMode()}));$$('[data-format]').forEach(b=>b.addEventListener('click',()=>{format=+b.dataset.format;renderFormat()}));$$('[data-pin]').forEach(b=>b.addEventListener('click',()=>{pin=+b.dataset.pin;renderPin()}));
-let opener;const dlg=$('#brief');$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{opener=b;let v=b.dataset.open?tr(b.dataset.open):'';if(b.id==='format-cta')v=pick(formats[format][0]);if(b.id==='pin-cta')v=pick(formats[[1,0,2][pin]][0]);const goal=$('#goal');if(v&&!goal.value.trim())goal.value=v;else if(v&&!goal.value.includes(v)&&goal.value.length+v.length+1<=500)goal.value+='\n'+v;$('#form-status').textContent='';dlg.showModal();goal.focus()}));$('#brief .close').addEventListener('click',()=>dlg.close());dlg.addEventListener('close',()=>opener?.focus());$('#form').addEventListener('submit',e=>{e.preventDefault();const s=[tr('ГЕОМЕТРИЯ — демонстрационный черновик'),tr('Не отправлено. Не коммерческое предложение.'),tr('Задача')+': '+$('#goal').value,tr('Город')+': '+$('#city').value,tr('Период')+': '+$('#period').value,tr('Бюджет')+': '+$('#budget').value,'',geoT('selected'),...geoRows.filter(x=>geoPicked.has(x.id)).map(geoLine)].join('\n');const url=URL.createObjectURL(new Blob(['\ufeff',s],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='geometry-brief-'+language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#form-status').textContent=tr('Черновик подготовлен. Данные не отправлены.')});
+const dlg=$('#brief');
+const campaign=createCampaignBuilder({dialog:dlg,tr,getLanguage:()=>language,getSurfaces:()=>geoRows.filter(x=>geoPicked.has(x.id)).map(x=>({id:x.id,label:geoLine(x)})),getCreative:()=>{const m=media.metadata();return m?{w:m.w,h:m.h,duration:m.duration,kind:m.kind}:null;},onMap:()=>$('#network').scrollIntoView({block:'start'}),onStudio:()=>$('#preview').scrollIntoView({block:'start'})});
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{let v=b.dataset.open?tr(b.dataset.open):'';if(b.id==='format-cta')v=pick(formats[format][0]);if(b.id==='pin-cta')v=pick(formats[[1,0,2][pin]][0]);campaign.open(b,{goal:v});}));
 const showcase=initShowcase($('#hero-showcase'),{formats,photos,onExplore:index=>{format=index;renderFormat();},motionAllowed:()=>!paused&&!reduced.matches});
 const file=$('#preview-file'),img=$('#preview-image'),device=$('#preview-device'),stage=$('#preview-stage'),sourceFrame=document.createElement("canvas");
 let previewIndex=0,fullFallback=false,view='model',locationIndex=0;
@@ -87,7 +90,7 @@ function renderCheck(){
 $('#preview-fit').addEventListener('change',()=>{renderArtwork();renderCheck();});
 $('#preview-reset').addEventListener('click',()=>{$('#preview-fit').value='contain';media.reset();});
 new ResizeObserver(()=>drawPhoto()).observe(stage);
-$('#preview-request').addEventListener('click',()=>{opener=$('#preview-request');const val=view==='real'?pick(locations[locationIndex].label):pick(screenTypes[previewIndex].label);const goal=$('#goal');if(!goal.value.includes(val))goal.value=(goal.value.trim()?goal.value+'\n':'')+val;goal.value=goal.value.slice(0,500);$('#form-status').textContent='';dlg.showModal();goal.focus()});
+$('#preview-request').addEventListener('click',()=>{const val=view==='real'?pick(locations[locationIndex].label):pick(screenTypes[previewIndex].label);campaign.open($('#preview-request'),{goal:val,step:1});});
 function exitFallback(){fullFallback=false;stage.classList.remove('full-fallback');document.body.classList.remove('preview-locked');renderPreview();$('#preview-full').focus()}
 $('#preview-full').addEventListener('click',async()=>{if(document.fullscreenElement){await document.exitFullscreen();return}if(fullFallback){exitFallback();return}try{if(!stage.requestFullscreen)throw Error('unsupported');await stage.requestFullscreen()}catch{fullFallback=true;stage.classList.add('full-fallback');document.body.classList.add('preview-locked');renderPreview()}});document.addEventListener('fullscreenchange',renderPreview);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullFallback)exitFallback();if((document.fullscreenElement===stage||fullFallback)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selectPreview((view==='real'?locationIndex:previewIndex)+(e.key==='ArrowRight'?1:-1))}});
 // Public projection of active surfaces only; no internal diagnostics, booking flags or source rows.
@@ -120,7 +123,7 @@ function geoDetail(){
  const actions=gel('div','geo-actions');
  actions.append(gbutton(geoT(geoPicked.has(x.id)?'remove':'add'),()=>geoToggle(x),'btn primary'));
  const model=gbutton(geoT('model'),()=>geoModel(x));model.disabled=!x.w;actions.append(model);
- pane.append(actions,gel('p','note',geoT('nophoto')));
+ pane.append(actions,gel('p','note',geoT('nophoto')),gel('p','note',tr('Данные о трафике уточняются.')));
  if(!x.w)pane.append(gel('p','note',geoT('nomodel')));
 }
 function geoList(){
@@ -133,7 +136,7 @@ function geoList(){
  if(!rows.length)list.append(gel('p','note',geoT('empty')));
  $('#geo-count').textContent=rows.length+' · '+geoT('surfaces')+' / '+new Set(rows.map(x=>x.lat+','+x.lon)).size+' · '+geoT('locations');
 }
-function geoBasket(){$('#geo-picked').textContent=geoT('selected')+' · '+geoPicked.size;$('#geo-clear').disabled=!geoPicked.size;$('#geo-brief').disabled=!geoPicked.size;const panel=$('#geo-selection'),list=$('#geo-selection-list');panel.hidden=!geoPicked.size;list.replaceChildren();for(const x of geoRows.filter(r=>geoPicked.has(r.id))){const row=gel('div','geo-selected-row');row.append(gel('span','',[x.city,geoLabel(x),geoType(x)].join(' · ')),gbutton('×',()=>geoToggle(x),'icon-button'));row.lastChild.setAttribute('aria-label',geoT('remove')+' '+geoLabel(x));list.append(row);}}
+function geoBasket(){campaign.refresh();$('#geo-picked').textContent=geoT('selected')+' · '+geoPicked.size;$('#geo-clear').disabled=!geoPicked.size;$('#geo-brief').disabled=!geoPicked.size;const panel=$('#geo-selection'),list=$('#geo-selection-list');panel.hidden=!geoPicked.size;list.replaceChildren();for(const x of geoRows.filter(r=>geoPicked.has(r.id))){const row=gel('div','geo-selected-row');row.append(gel('span','',[x.city,geoLabel(x),geoType(x)].join(' · ')),gbutton('×',()=>geoToggle(x),'icon-button'));row.lastChild.setAttribute('aria-label',geoT('remove')+' '+geoLabel(x));list.append(row);}}
 function geoSelect(x,zoom,reveal=false){geoSel=x.id;geoPlot();if(zoom)cityMap.focus(x);geoDetail();geoList();if(reveal){const list=$('#geo-list'),row=list.querySelector('[aria-pressed=true]');if(row){const a=row.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}}}
 function geoToggle(x){geoPicked.has(x.id)?geoPicked.delete(x.id):geoPicked.add(x.id);geoDetail();geoList();geoBasket();geoPlot();}
 let geoModelId=null;
@@ -165,7 +168,7 @@ $('#geo-plus').addEventListener('click',()=>cityMap.zoom(1));
 $('#geo-minus').addEventListener('click',()=>cityMap.zoom(-1));
 $('#geo-fit').addEventListener('click',()=>geoFit());
 $('#geo-clear').addEventListener('click',()=>{geoPicked.clear();geoDetail();geoList();geoBasket();geoPlot();});
-$('#geo-brief').addEventListener('click',()=>{opener=$('#geo-brief');$('#form-status').textContent=geoT('selected')+' · '+geoPicked.size;dlg.showModal();$('#goal').focus();});
+$('#geo-brief').addEventListener('click',()=>{campaign.open($('#geo-brief'),{step:1});});
 const scrollList=$('#geo-list');
 scrollList.addEventListener('wheel',e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||scrollList.scrollHeight<=scrollList.clientHeight)return;const scale=e.deltaMode===1?16:e.deltaMode===2?scrollList.clientHeight:1;e.preventDefault();scrollList.scrollTop+=e.deltaY*scale;},{passive:false});
 renderTheme();renderLanguage();

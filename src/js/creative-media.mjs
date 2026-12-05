@@ -20,7 +20,7 @@ export function createCreativeMedia({input,image,video,transport,play,seek,clock
  function tick(t){raf=0;if(kind!=='video'||video.paused||document.hidden||!visible)return;if(t-last>=1000/24){last=t;if(video.readyState>=2)onFrame();controls();}raf=requestAnimationFrame(tick);}
  function schedule(){if(!raf&&kind==='video'&&!video.paused&&!document.hidden&&visible)raf=requestAnimationFrame(tick);}
  function clear(){
-  generation++;stop();info=null;kind=null;image.onload=null;image.onerror=null;video.onloadeddata=null;video.onerror=null;video.pause();video.removeAttribute('src');video.load();image.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;controls();
+  generation++;stop();info=null;kind=null;image.onload=null;image.onerror=null;video.onloadeddata=null;video.onloadedmetadata=null;video.onerror=null;video.pause();video.removeAttribute('src');video.load();image.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;controls();
  }
  function reset(){clear();input.value='';message('empty');onChange();}
  function fail(key){clear();input.value='';message(key);onChange();}
@@ -38,7 +38,7 @@ export function createCreativeMedia({input,image,video,transport,play,seek,clock
    if(!w||!h||w*h>40_000_000||(isVideo&&(!Number.isFinite(duration)||duration<=0))){fail('decode');return;}
    info={kind,name:file.name,size:file.size,w,h,duration};message('ready');controls();onChange();
   };
-  if(isVideo){video.onloadeddata=()=>ready(video.videoWidth,video.videoHeight,video.duration);video.onerror=()=>{if(g===generation)fail('decode');};video.src=url;video.load();}
+  if(isVideo){video.preload='auto';video.onloadedmetadata=()=>{if(g===generation&&!info)ready(video.videoWidth,video.videoHeight,video.duration);};video.onloadeddata=()=>{if(g===generation){if(!info)ready(video.videoWidth,video.videoHeight,video.duration);else onFrame();}};video.onerror=()=>{if(g===generation)fail('decode');};video.src=url;video.load();}
   else{image.onload=()=>ready(image.naturalWidth,image.naturalHeight,null);image.onerror=()=>{if(g===generation)fail('decode');};image.src=url;}
  });
  play.addEventListener('click',async()=>{if(kind!=='video'||!info)return;if(video.paused){try{await video.play();}catch{message('play');}}else video.pause();});
