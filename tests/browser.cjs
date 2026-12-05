@@ -26,6 +26,13 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   assert(await page.locator('#inquiry-send').isHidden());
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
   await page.locator('.skip-link').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'top');
+  for(const scheme of ['dark','light']){
+   await page.evaluate(s=>{document.body.dataset.theme=s==='dark'?'night':'day';},scheme);
+   const contrast=await page.locator('.upload-label').evaluate(el=>{const c=getComputedStyle(el);const luminance=v=>{const a=v.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]};const x=luminance(c.color),y=luminance(c.backgroundColor);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);});
+   assert(contrast>=4.5,'Upload button contrast: '+scheme+' '+contrast);
+  }
+  await page.locator('#preview-file').focus();assert(await page.locator('#preview-file').evaluate(el=>el===document.activeElement));
+  await page.locator('.skip-link').focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('#motion').count(),0);assert(await page.locator('#showcase-play').isVisible());assert(await page.locator('#updates').isHidden());
   await page.locator('#showcase-play').click();assert.equal(await page.locator('#showcase-play').getAttribute('aria-pressed'),'true');await page.locator('#showcase-play').click();
   await page.locator('#headline').click();await page.mouse.move(100,400);
