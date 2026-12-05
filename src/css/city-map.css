@@ -35,3 +35,12 @@ body[data-theme=night] #geo-map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .geo-list{overscroll-behavior-y:contain;scrollbar-gutter:stable;touch-action:pan-y}
 @media(min-width:851px){.city-side{position:relative;min-height:0;height:0;min-height:100%;overflow:hidden}.city-side #geo-detail{flex:0 1 auto;min-height:84px;max-height:56%;overflow:auto;overscroll-behavior:contain}.city-side .geo-list{flex:1 1 0;max-height:none;min-height:0;overflow-y:auto}}
 #geo-map{overscroll-behavior:contain}
+
+/* Public surface deep links; clipboard fallback works on local review builds. */
+.surface-share{margin:9px 0;min-height:44px;width:100%;text-align:center}
+.surface-share-panel{display:grid;gap:7px;margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.surface-share-panel[hidden]{display:none}
+.surface-share-panel label{font-size:12px;color:var(--muted)}
+.surface-share-panel input{width:100%;min-width:0;padding:10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;font-size:12px}
+.surface-share-panel .btn{min-height:44px}.surface-share-panel .note{margin:0;overflow-wrap:anywhere}
+#geo-link-status:not([hidden]){padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:5px;margin:0 0 12px}

@@ -1,3 +1,4 @@
+import {createSurfaceLinks, buildSurfaceUrl} from './surface-links.mjs';
 import {createCampaignBuilder} from './campaign-builder.mjs';
 import {createCreativeMedia, checkCreative} from './creative-media.mjs';
 import {initShowcase} from './hero-showcase.mjs';
@@ -31,7 +32,7 @@ function renderMotion(){document.body.dataset.motion=paused||reduced.matches?'pa
 function renderMode(){document.body.classList.remove('mode-a','mode-b','mode-c');document.body.classList.add('mode-a');$('#headline').innerHTML=pick(modes.a[0]);$('#subline').textContent=pick(modes.a[1]);showcase.localize(language);}
 function renderFormat(){let f=formats[format];$$('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.format===format)));$('#format-title').textContent=pick(f[0]);$('#format-tag').textContent=pick(f[1]);$('#format-text').textContent=pick(f[2]);$('#format-img').src=photos[format];$('#format-img').alt=pick(f[0]);}
 function renderPin(){renderGeo();}
-function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();campaign.refresh();write('gmtr-language',language);}
+function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();campaign.refresh();surfaceLinks.localize();write('gmtr-language',language);}
 const languageButton=$('#language'),languageMenu=$('#language-menu');
 function renderLangControl(){const b=$('[data-lang="'+language+'"]');languageButton.innerHTML=b.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';languageButton.setAttribute('aria-label',tr('Язык')+': '+b.querySelector('span').textContent);$$('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===language)));}
 function closeLang(focus=false){languageMenu.hidden=true;languageButton.setAttribute('aria-expanded','false');if(focus)languageButton.focus()}
@@ -123,16 +124,28 @@ function geoDetail(){
  const actions=gel('div','geo-actions');
  actions.append(gbutton(geoT(geoPicked.has(x.id)?'remove':'add'),()=>geoToggle(x),'btn primary'));
  const model=gbutton(geoT('model'),()=>geoModel(x));model.disabled=!x.w;actions.append(model);
- pane.append(actions,gel('p','note',geoT('nophoto')),gel('p','note',tr('Данные о трафике уточняются.')));
+ pane.append(actions);
+ if(!x.temporary){
+  const share=gbutton(tr('Поделиться поверхностью'),()=>surfaceLinks.reveal(x),'btn surface-share');
+  share.id='surface-share';share.setAttribute('aria-expanded','false');share.setAttribute('aria-controls','surface-share-panel');pane.append(share);
+  const panel=gel('div','surface-share-panel');panel.id='surface-share-panel';panel.hidden=true;
+  const label=gel('label','',tr('Ссылка на поверхность'));
+  const input=gel('input','');input.id='surface-share-url';input.type='url';input.readOnly=true;input.value=buildSurfaceUrl(location.href,x.id);label.htmlFor=input.id;
+  const copy=gbutton(tr('Копировать ссылку'),()=>surfaceLinks.copy(input),'btn');copy.id='surface-copy';
+  const status=gel('p','note');status.id='surface-copy-status';status.setAttribute('role','status');
+  panel.append(label,input,copy,status);pane.append(panel);
+ }else pane.append(gel('p','note',tr('Постоянная ссылка появится после проверки идентификатора.')));
+ pane.append(gel('p','note',geoT('nophoto')),gel('p','note',tr('Данные о трафике уточняются.')));
  if(!x.w)pane.append(gel('p','note',geoT('nomodel')));
 }
 function geoList(){
- const rows=geoFiltered(),list=$('#geo-list');list.replaceChildren();
+ const rows=geoFiltered(),list=$('#geo-list'),previousScroll=list.scrollTop,focusedId=list.contains(document.activeElement)?document.activeElement.dataset.surfaceId:null;list.replaceChildren();
  for(const x of rows){const b=gbutton('',()=>geoSelect(x,true),'geo-row');
  b.append(gel('b','',geoLabel(x)),gel('small','',x.city+' · '+geoType(x)));
  if(x.landmark)b.append(gel('span','geo-landmark',x.landmark));
  if(geoPicked.has(x.id))b.append(gel('span','geo-check','✓'));
- b.setAttribute('aria-pressed',String(x.id===geoSel));list.append(b);}
+ b.dataset.surfaceId=x.id;b.setAttribute('aria-pressed',String(x.id===geoSel));list.append(b);}
+ list.scrollTop=previousScroll;if(focusedId){const previous=[...list.querySelectorAll('[data-surface-id]')].find(b=>b.dataset.surfaceId===focusedId);previous?.focus({preventScroll:true});}
  if(!rows.length)list.append(gel('p','note',geoT('empty')));
  $('#geo-count').textContent=rows.length+' · '+geoT('surfaces')+' / '+new Set(rows.map(x=>x.lat+','+x.lon)).size+' · '+geoT('locations');
 }
@@ -155,6 +168,7 @@ function renderGeo(){
  geoPlot();geoDetail();geoList();geoBasket();cityMap.refreshStatus();
 }
 function geoRefresh(){if(!geoFiltered().some(x=>x.id===geoSel))geoSel=null;geoPlot();geoFit();geoDetail();geoList();}
+const surfaceLinks=createSurfaceLinks({tr,rows:()=>geoRows,select:x=>{gcity.value=x.city;gtype.value='';gsearch.value='';geoRefresh();geoSelect(x,true,true);},scroll:()=>$('#network').scrollIntoView({block:'start',behavior:'instant'}),status:$('#geo-link-status'),detail:$('#geo-detail')});
 const mapShell=$('.city-shell');
 const mapExpanded=()=>document.fullscreenElement===mapShell||mapShell.classList.contains('map-expanded');
 function mapResize(){requestAnimationFrame(()=>cityMap.invalidate());const b=$('#geo-full');b.setAttribute('aria-pressed',String(mapExpanded()));b.setAttribute('aria-label',geoT(mapExpanded()?'exit':'full'));b.title=b.getAttribute('aria-label');}
@@ -172,3 +186,4 @@ $('#geo-brief').addEventListener('click',()=>{campaign.open($('#geo-brief'),{ste
 const scrollList=$('#geo-list');
 scrollList.addEventListener('wheel',e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||scrollList.scrollHeight<=scrollList.clientHeight)return;const scale=e.deltaMode===1?16:e.deltaMode===2?scrollList.clientHeight:1;e.preventDefault();scrollList.scrollTop+=e.deltaY*scale;},{passive:false});
 renderTheme();renderLanguage();
+surfaceLinks.openFromHash();window.addEventListener('hashchange',()=>surfaceLinks.openFromHash());
