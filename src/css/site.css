@@ -119,3 +119,35 @@ body{min-height:100vh}.head{z-index:30}.head nav a:focus-visible{outline:2px sol
 .compare-pagination,.compare-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
 .compare-actions{justify-content:flex-end}
 @media(max-width:600px){#compare-grid{grid-template-columns:1fr}.compare-visual{height:185px}.compare-screen{max-height:162px}.compare-actions .btn{width:100%}.compare-toolbar label{width:100%}}
+
+/* Commercial content: editorial flow, not unverified sales promises. */
+.journey-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.journey-card{display:flex;flex-direction:column;gap:15px;align-items:flex-start;padding:clamp(16px,2vw,25px);background:var(--paper);border:1px solid var(--line);min-width:0}
+.journey-number{color:var(--red);font-size:clamp(32px,4vw,52px);line-height:1;font-weight:800;letter-spacing:-.06em}
+.journey-card h3,.guide-panel h3{font-size:clamp(21px,2vw,29px);line-height:1.1;overflow-wrap:anywhere}
+.journey-card p,.guide-panel li{font-size:14px;line-height:1.55;color:var(--muted)}
+.journey-card .btn{margin-top:auto;width:100%;font-size:12px;gap:8px}
+.guide-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.guide-panel{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:clamp(18px,3vw,32px);background:var(--paper);border:1px solid var(--line);min-width:0}
+.guide-panel .btn{margin-top:auto}
+.guide-list{padding-left:1.3em;display:grid;gap:14px;margin:0}
+.guide-list li::marker{color:var(--red);font-weight:800}
+#guide-groups{width:100%;min-width:0}
+.guide-dimensions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.guide-dimensions dd{margin:0;color:var(--muted);text-align:right}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line);padding:0 clamp(4px,1.5vw,18px)}
+.faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:18px 0;cursor:pointer;font-weight:700;font-size:clamp(16px,2vw,21px)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-plus{position:relative;flex:none;width:24px;height:24px}
+.faq-plus::before,.faq-plus::after{content:"";position:absolute;left:4px;right:4px;top:11px;height:2px;background:var(--red);transition:transform .2s}
+.faq-plus::after{transform:rotate(90deg)}
+.faq-item[open] .faq-plus::after{transform:rotate(0deg)}
+.faq-item p{max-width:85ch;padding:0 36px 24px 0;color:var(--muted);line-height:1.65}
+.faq-item summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.faq-action{display:flex;justify-content:flex-end;margin-top:20px}
+@media(max-width:1200px){.head .nav a[href="#placement"]{display:none}}
+@media(max-width:1100px){.head .nav a[href="#placement"]{display:flex}}
+@media(max-width:900px){.journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.journey-grid,.guide-grid{grid-template-columns:1fr}.faq-item p{padding-right:4px}.guide-panel .btn,.faq-action .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.faq-plus::after{transition:none}}

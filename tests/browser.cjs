@@ -128,6 +128,12 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.locator('#geo-compare').click();
   assert(await page.locator('.compare-save').first().isDisabled());
   await page.locator('#compare .close').click();
+  assert.equal(await page.locator('#placement .journey-card').count(),4);
+  assert.equal(await page.locator('#faq .faq-item').count(),8);
+  await page.locator('#faq-1 summary').click();assert(await page.locator('#faq-1').evaluate(el=>el.open));
+  await page.locator('#faq-1 summary').click();assert(!(await page.locator('#faq-1').evaluate(el=>el.open)));
+  const guide=await page.locator('#guide-groups').innerText();assert(guide.includes('480 × 1440 px'));assert(guide.includes('2'));
+  await page.locator('#placement button[data-open]').click();assert(await page.locator('#brief').isVisible());await page.locator('#brief .close').click();
   assert(!(await page.locator('#creative-check').isVisible()));
   assert(!(await page.locator('#video-transport').isVisible()));
   await page.locator('#theme').click();const theme=await page.locator('body').getAttribute('data-theme');
@@ -152,6 +158,7 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
   for(const lang of ['ru','ky','en']){
    await page.locator('#language').click();await page.locator('[data-lang='+lang+']').click();
+   assert.equal(await page.locator('#faq-1 summary span').first().innerText(),{ru:'Сколько стоит размещение рекламы?',ky:'Жарнама жайгаштыруу канча турат?',en:'How much does advertising cost?'}[lang]);
    await page.setViewportSize({width:1440,height:900});
    assert(await page.evaluate(()=>[...document.querySelectorAll('.section-title h2')].every(h=>h.scrollWidth<=h.clientWidth+1)));
    await page.setViewportSize({width:320,height:850});

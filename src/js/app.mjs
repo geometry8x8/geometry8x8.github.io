@@ -1,3 +1,4 @@
+import {renderCreativeGuide} from './creative-guide.mjs';
 import {createCompare} from './compare.mjs';
 import {createSurfaceLinks, buildSurfaceUrl} from './surface-links.mjs';
 import {createCampaignBuilder} from './campaign-builder.mjs';
@@ -150,7 +151,7 @@ function geoList(){
  if(!rows.length)list.append(gel('p','note',geoT('empty')));
  $('#geo-count').textContent=rows.length+' · '+geoT('surfaces')+' / '+new Set(rows.map(x=>x.lat+','+x.lon)).size+' · '+geoT('locations');
 }
-function geoBasket(){campaign.refresh();compare.refresh();$('#geo-picked').textContent=geoT('selected')+' · '+geoPicked.size;$('#geo-clear').disabled=!geoPicked.size;$('#geo-brief').disabled=!geoPicked.size;const panel=$('#geo-selection'),list=$('#geo-selection-list');panel.hidden=!geoPicked.size;list.replaceChildren();for(const x of geoRows.filter(r=>geoPicked.has(r.id))){const row=gel('div','geo-selected-row');row.append(gel('span','',[x.city,geoLabel(x),geoType(x)].join(' · ')),gbutton('×',()=>geoToggle(x),'icon-button'));row.lastChild.setAttribute('aria-label',geoT('remove')+' '+geoLabel(x));list.append(row);}}
+function geoBasket(){campaign.refresh();compare.refresh();renderCreativeGuide($('#guide-groups'),geoRows.filter(x=>geoPicked.has(x.id)),tr);$('#geo-picked').textContent=geoT('selected')+' · '+geoPicked.size;$('#geo-clear').disabled=!geoPicked.size;$('#geo-brief').disabled=!geoPicked.size;const panel=$('#geo-selection'),list=$('#geo-selection-list');panel.hidden=!geoPicked.size;list.replaceChildren();for(const x of geoRows.filter(r=>geoPicked.has(r.id))){const row=gel('div','geo-selected-row');row.append(gel('span','',[x.city,geoLabel(x),geoType(x)].join(' · ')),gbutton('×',()=>geoToggle(x),'icon-button'));row.lastChild.setAttribute('aria-label',geoT('remove')+' '+geoLabel(x));list.append(row);}}
 function geoSelect(x,zoom,reveal=false){geoSel=x.id;geoPlot();if(zoom)cityMap.focus(x);geoDetail();geoList();if(reveal){const list=$('#geo-list'),row=list.querySelector('[aria-pressed=true]');if(row){const a=row.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}}}
 function geoToggle(x){geoPicked.has(x.id)?geoPicked.delete(x.id):geoPicked.add(x.id);geoDetail();geoList();geoBasket();geoPlot();}
 let geoModelId=null;
