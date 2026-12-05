@@ -1,10 +1,14 @@
 import {initShowcase} from './hero-showcase.mjs';
 import {texts,modes,formats,photos} from './content.mjs';
-import {geoRows} from './inventory.mjs';
+import {loadInventory} from './inventory.mjs';
+import {initMobileMenu} from './mobile-menu.mjs';
+let geoRows=[], inventoryError=false;
+try{geoRows=await loadInventory();}catch(e){inventoryError=true;console.error(e);}
 import {geoLex} from './map-content.mjs';
 import {screenTypes,locations} from './studio-data.mjs';
 import {createCityMap} from './city-map.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mobileMenu=initMobileMenu($('.head'));
 
 
 
@@ -22,7 +26,7 @@ function renderMotion(){document.body.dataset.motion=paused||reduced.matches?'pa
 function renderMode(){document.body.classList.remove('mode-a','mode-b','mode-c');document.body.classList.add('mode-a');$('#headline').innerHTML=pick(modes.a[0]);$('#subline').textContent=pick(modes.a[1]);showcase.localize(language);}
 function renderFormat(){let f=formats[format];$$('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.format===format)));$('#format-title').textContent=pick(f[0]);$('#format-tag').textContent=pick(f[1]);$('#format-text').textContent=pick(f[2]);$('#format-img').src=photos[format];$('#format-img').alt=pick(f[0]);}
 function renderPin(){renderGeo();}
-function renderLanguage(){document.documentElement.lang=language;renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();write('gmtr-language',language);}
+function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();write('gmtr-language',language);}
 const languageButton=$('#language'),languageMenu=$('#language-menu');
 function renderLangControl(){const b=$('[data-lang="'+language+'"]');languageButton.innerHTML=b.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';languageButton.setAttribute('aria-label',tr('Язык')+': '+b.querySelector('span').textContent);$$('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===language)));}
 function closeLang(focus=false){languageMenu.hidden=true;languageButton.setAttribute('aria-expanded','false');if(focus)languageButton.focus()}
@@ -99,10 +103,11 @@ function geoBasket(){$('#geo-picked').textContent=geoT('selected')+' · '+geoPic
 function geoSelect(x,zoom,reveal=false){geoSel=x.id;geoPlot();if(zoom)cityMap.focus(x);geoDetail();geoList();if(reveal){const list=$('#geo-list'),row=list.querySelector('[aria-pressed=true]');if(row){const a=row.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}}}
 function geoToggle(x){geoPicked.has(x.id)?geoPicked.delete(x.id):geoPicked.add(x.id);geoDetail();geoList();geoBasket();geoPlot();}
 let geoModelId=null;
-function geoModel(x){if(!x.w)return;let i=screenTypes.findIndex(f=>f.id==='kml-'+x.w+'x'+x.h+'-'+x.type);if(i<0){screenTypes.push({id:'kml-'+x.w+'x'+x.h+'-'+x.type,label:[x.type==='Кровля'?'Крышный · KML':'Стела · KML',x.type==='Кровля'?'Чатырдагы · KML':'Стела · KML',x.type==='Кровля'?'Rooftop · KML':'Pylon · KML'],w:x.w,h:x.h});i=screenTypes.length-1;}geoModelId=x.id;view='model';previewIndex=i;renderPreview();$('#preview').scrollIntoView({block:'start'});}
-const oldPreview=renderPreview;renderPreview=function(){oldPreview();const f=screenTypes[previewIndex];if(view==='model'&&f.id.startsWith('kml-')){const x=geoRows.find(x=>x.id===geoModelId&&x.w===f.w&&x.h===f.h&&f.id.endsWith('-'+x.type));$('#stage-spec').textContent=f.w+' × '+f.h+' px · KML';$('#preview-source').textContent=geoT('exactnote')+(x?' '+x.city+' · '+x.address:'');}};
+function geoModel(x){if(!x.w)return;let i=screenTypes.findIndex(f=>f.id==='kml-'+x.w+'x'+x.h+'-'+x.type);if(i<0){screenTypes.push({id:'kml-'+x.w+'x'+x.h+'-'+x.type,label:[x.type==='Кровля'?'Крышный':'Стела',x.type==='Кровля'?'Чатырдагы':'Стела',x.type==='Кровля'?'Rooftop':'Pylon'],w:x.w,h:x.h});i=screenTypes.length-1;}geoModelId=x.id;view='model';previewIndex=i;renderPreview();$('#preview').scrollIntoView({block:'start'});}
+const oldPreview=renderPreview;renderPreview=function(){oldPreview();const f=screenTypes[previewIndex];if(view==='model'&&f.id.startsWith('kml-')){const x=geoRows.find(x=>x.id===geoModelId&&x.w===f.w&&x.h===f.h&&f.id.endsWith('-'+x.type));$('#stage-spec').textContent=f.w+' × '+f.h+' px';$('#preview-source').textContent=geoT('exactnote')+(x?' '+x.city+' · '+x.address:'');}};
 $('#preview-request').addEventListener('click',()=>{const f=screenTypes[previewIndex],x=geoRows.find(x=>x.id===geoModelId);if(view==='model'&&x&&f.id==='kml-'+x.w+'x'+x.h+'-'+x.type){geoPicked.add(x.id);geoBasket();geoList();geoPlot();geoDetail();}});
 function renderGeo(){
+ const dataStatus=$('#geo-data-status');dataStatus.hidden=!inventoryError;dataStatus.textContent=geoT('dataError');
  for(const e of $$('[data-g]'))e.textContent=geoT(e.dataset.g);
  const a=gcity.value,b=gtype.value;
  gcity.replaceChildren(new Option(geoT('all'),''),...Array.from(new Set(geoRows.map(x=>x.city))).sort().map(x=>new Option(x,x)));

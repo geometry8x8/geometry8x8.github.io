@@ -72,8 +72,23 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
    await page.waitForTimeout(80);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+width);
   }
+  await page.setViewportSize({width:390,height:850});
+  await page.locator('#menu-toggle').click();
+  assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'true');
+  await page.locator('#site-nav a[href="#formats"]').click();
+  assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
+  await page.locator('#menu-toggle').click();await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
+  for(const lang of ['ru','ky','en']){
+   await page.locator('#language').click();await page.locator('[data-lang='+lang+']').click();
+   await page.setViewportSize({width:1440,height:900});
+   assert(await page.evaluate(()=>[...document.querySelectorAll('.section-title h2')].every(h=>h.scrollWidth<=h.clientWidth+1)));
+   await page.setViewportSize({width:320,height:850});
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+lang);
+  }
   await page.locator('#legal-link').click();
   await page.waitForURL('**/legal/');await page.waitForSelector('#legal-nav a');
+  await page.locator('#menu-toggle').click();assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');
   assert.equal(await page.locator('#legal-nav a').count(),6);
   await page.locator('#legal-nav a[href="#terms"]').click();
   await page.waitForFunction(()=>document.querySelector('#legal-title').textContent==='Terms of use');

@@ -1,6 +1,8 @@
+import {initMobileMenu} from './mobile-menu.mjs';
 import {texts} from './content.mjs';
 import {legalContent} from './legal-content.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mobileMenu=initMobileMenu($('.head'));
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const langs={ru:0,ky:1,en:2},dictionary=new Map(texts.map(x=>[x[0],x]));
@@ -10,7 +12,7 @@ const pick=a=>a[langs[language]],tr=x=>dictionary.has(x)?pick(dictionary.get(x))
 const nodes=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
 while(n=walker.nextNode()){if(n.parentElement.closest('script,svg'))continue;const key=n.nodeValue.trim();if(dictionary.has(key))nodes.push([n,key]);}
 function render(){
- document.documentElement.lang=language;document.body.dataset.theme=theme;
+ document.documentElement.lang=language;document.body.dataset.theme=theme;mobileMenu.localize(language);
  for(const [node,key] of nodes)node.nodeValue=tr(key);
  const b=$('#language'),current=$('[data-lang="'+language+'"]');
  b.innerHTML=current.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';
