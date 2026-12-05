@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');
+(async()=>{const {validateUpdates,updateMarkup}=await import('../src/js/updates.mjs');
+ const test={id:'synthetic',approved:true,date:'2026-12-01',category:['Тест','Сыноо','Test'],title:['Тест <script>','Сыноо','Test title'],summary:['Только тест','Сыноо гана','Synthetic test only']};
+ assert.equal(updateMarkup([],'ru'),'');assert(updateMarkup([test],'en').includes('Test title'));assert(updateMarkup([test],'ru').includes('&lt;script&gt;'));assert.throws(()=>validateUpdates([{...test,approved:false}]));assert.throws(()=>validateUpdates([{...test,date:'2026-02-30'}]));assert.throws(()=>validateUpdates([test,test]));assert.equal((updateMarkup([0,1,2,3].map(i=>({...test,id:'test-'+i})),'en').match(/<article/g)||[]).length,3);console.log('Updates: approval, date, localization, escaping and card limit passed.');})().catch(e=>{console.error(e);process.exitCode=1;});

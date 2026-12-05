@@ -1,0 +1,69 @@
+name: Validate site
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [develop/website-v2]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node build.js
+      - name: Validate release registry and publication interlock
+        run: |
+          node scripts/release-gate.cjs
+          if node scripts/release-gate.cjs --publish; then echo 'Publication gate unexpectedly open'; exit 1; fi
+      - name: SEO configuration isolation test
+        run: node tests/seo-config.cjs
+      - name: Release quality and size budgets
+        run: node tests/release-quality.cjs
+      - name: Security boundary check
+        run: node tests/security-boundary.cjs
+      - name: Validate updates module
+        run: node tests/updates.cjs
+      - name: Inquiry API integration test
+        run: node tests/inquiry-api.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-website-review
+          path: dist/
+      - name: Install browser test tools
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1 axe-core@4.11.4
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Generate synthetic video fixtures
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=96x64:rate=12 -t 2 -c:v libx264 -pix_fmt yuv420p -movflags +faststart -y /tmp/gmtr-test.mp4
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=96x64:rate=12 -t 2 -c:v libvpx -pix_fmt yuv420p -y /tmp/gmtr-test.webm
+      - name: Browser smoke test
+        env:
+          GMTR_TEST_VIDEO: /tmp/gmtr-test.webm
+          GMTR_TEST_VIDEO_MP4: /tmp/gmtr-test.mp4
+        run: node tests/browser.cjs
+      - name: Browser-to-API synthetic inquiry test
+        run: node tests/inquiry-browser.cjs
+      - name: Accessibility baseline (axe-core)
+        run: node tests/accessibility.cjs
+      - name: Create verified release manifest
+        run: |
+          node scripts/release-manifest.cjs
+          node scripts/release-manifest.cjs verify dist reports/release-manifest.json
+      - name: Upload validated review site
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-website-validated
+          path: dist/
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-quality-reports
+          path: reports/
+          if-no-files-found: ignore
