@@ -65,6 +65,7 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   assert((await linked.locator('#geo-picked').innerText()).includes('0'));
   await linked.evaluate(()=>location.hash='surface=UNKNOWN-TEST-ID');
   await linked.waitForFunction(()=>!document.querySelector('#geo-link-status').hidden);
+  assert.equal(await linked.locator('#geo-list [aria-pressed=true]').count(),0);
   await linked.evaluate(()=>location.hash='surface=DEMO-20261201-39');
   await linked.waitForFunction(()=>!document.querySelector('#geo-link-status').hidden);
   await linked.locator('#geo-city').selectOption('Бишкек');

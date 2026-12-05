@@ -168,7 +168,7 @@ function renderGeo(){
  geoPlot();geoDetail();geoList();geoBasket();cityMap.refreshStatus();
 }
 function geoRefresh(){if(!geoFiltered().some(x=>x.id===geoSel))geoSel=null;geoPlot();geoFit();geoDetail();geoList();}
-const surfaceLinks=createSurfaceLinks({tr,rows:()=>geoRows,select:x=>{gcity.value=x.city;gtype.value='';gsearch.value='';geoRefresh();geoSelect(x,true,true);},scroll:()=>$('#network').scrollIntoView({block:'start',behavior:'instant'}),status:$('#geo-link-status'),detail:$('#geo-detail')});
+const surfaceLinks=createSurfaceLinks({tr,rows:()=>geoRows,select:x=>{gcity.value=x.city;gtype.value='';gsearch.value='';geoRefresh();geoSelect(x,true,true);},clear:()=>{geoSel=null;geoPlot();geoDetail();geoList();},scroll:()=>$('#network').scrollIntoView({block:'start',behavior:'instant'}),status:$('#geo-link-status'),detail:$('#geo-detail')});
 const mapShell=$('.city-shell');
 const mapExpanded=()=>document.fullscreenElement===mapShell||mapShell.classList.contains('map-expanded');
 function mapResize(){requestAnimationFrame(()=>cityMap.invalidate());const b=$('#geo-full');b.setAttribute('aria-pressed',String(mapExpanded()));b.setAttribute('aria-label',geoT(mapExpanded()?'exit':'full'));b.title=b.getAttribute('aria-label');}

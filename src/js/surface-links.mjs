@@ -6,14 +6,14 @@ export function readSurfaceId(hash){
  if(!hash.startsWith('#surface='))return null;
  try{const value=decodeURIComponent(hash.slice(9));return /^[A-Za-z0-9_-]{1,128}$/.test(value)?value:'';}catch{return '';}
 }
-export function createSurfaceLinks({tr,rows,select,scroll,status,detail}){
+export function createSurfaceLinks({tr,rows,select,clear,scroll,status,detail}){
  let message='';
  function localize(){status.textContent=message?tr(message):'';status.hidden=!message;}
  function openFromHash(){
   const id=readSurfaceId(location.hash);message='';
   if(id===null){localize();return false;}
   const surface=rows().find(x=>x.id===id&&!x.temporary);
-  if(surface)select(surface);else message='Поверхность по ссылке недоступна. Выберите другую в каталоге.';
+  if(surface)select(surface);else{clear();message='Поверхность по ссылке недоступна. Выберите другую в каталоге.';}
   localize();requestAnimationFrame(scroll);return Boolean(surface);
  }
  function reveal(surface){
