@@ -23,6 +23,7 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
    const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base+'/'+lang+'/');assert.equal(await nojs.locator('html').getAttribute('lang'),lang);assert.equal(await nojs.locator('#faq-1 summary span').first().innerText(),question);assert.equal(await nojs.locator('#stats-surfaces').innerText(),'38');assert.equal(await nojs.locator('meta[name=robots]').getAttribute('content'),'noindex, follow');await nojs.locator('#legal-link').click();assert.equal(new URL(nojs.url()).pathname,'/'+lang+'/legal/');assert((await nojs.locator('#legal-body').innerText()).length>80);await nojs.close();
   }
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+  assert(await page.locator('#inquiry-send').isHidden());
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
   assert.equal(await page.locator('#stats-surfaces').innerText(),'38');
   assert.equal(await page.locator('#stats-locations').innerText(),'31');

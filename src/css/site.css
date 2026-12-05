@@ -153,3 +153,5 @@ body{min-height:100vh}.head{z-index:30}.head nav a:focus-visible{outline:2px sol
 @media(prefers-reduced-motion:reduce){.faq-plus::after{transition:none}}
 
 .locale-links{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px}.locale-links a{color:var(--muted);text-decoration:underline;text-underline-offset:4px}.locale-links a[aria-current=page]{color:var(--ink);font-weight:700;text-decoration-color:var(--red)}.legal-center>.locale-links{margin-top:24px}
+
+.inquiry-contact{border:1px solid var(--line);padding:14px;display:grid;gap:12px;min-width:0;margin:0}.inquiry-contact[hidden]{display:none}.inquiry-contact legend{font-weight:700;padding:0 6px}.inquiry-contact .inquiry-consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-size:13px}.inquiry-consent input{width:18px;height:18px;flex:none;accent-color:var(--red)}.inquiry-trap{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
