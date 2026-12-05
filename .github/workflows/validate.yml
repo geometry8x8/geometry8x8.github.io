@@ -15,6 +15,12 @@ jobs:
         with:
           node-version: 24
       - run: node build.js
+      - name: Validate release registry and publication interlock
+        run: |
+          node scripts/release-gate.cjs
+          if node scripts/release-gate.cjs --publish; then echo 'Publication gate unexpectedly open'; exit 1; fi
+      - name: SEO configuration isolation test
+        run: node tests/seo-config.cjs
       - name: Release quality and size budgets
         run: node tests/release-quality.cjs
       - name: Security boundary check
@@ -45,6 +51,15 @@ jobs:
         run: node tests/inquiry-browser.cjs
       - name: Accessibility baseline (axe-core)
         run: node tests/accessibility.cjs
+      - name: Create verified release manifest
+        run: |
+          node scripts/release-manifest.cjs
+          node scripts/release-manifest.cjs verify dist reports/release-manifest.json
+      - name: Upload validated review site
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-website-validated
+          path: dist/
       - name: Upload quality reports
         if: always()
         uses: actions/upload-artifact@v4
