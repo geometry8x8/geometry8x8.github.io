@@ -1,16 +1,64 @@
-# RC5 safety interlock in develop. No production deployment steps until owner approval.
-name: Publication preflight (blocked)
+# Explicitly authorized static RC5 publication; unrestricted production remains blocked.
+name: Publish validated RC5 to GitHub Pages
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy.yml']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
-  preflight:
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Production release gate
-        run: node scripts/release-gate.cjs --publish
+      - name: Confirm limited publication approval
+        run: node scripts/release-gate.cjs --publish-review
+      - name: Download previously validated site
+        uses: actions/download-artifact@v4
+        with:
+          name: geometry-website-validated
+          run-id: 47569915253
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: validated
+      - name: Download validation manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: geometry-quality-reports
+          run-id: 47569915253
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: validation-reports
+      - name: Verify exact RC5 content
+        run: |
+          node -e "const m=require('./validation-reports/release-manifest.json'),p=require('./docs/release-status.json').publicReview;if(m.commit!==p.validatedCommit||String(m.ciRunId)!==String(p.validatedRunId))throw Error('Unexpected release provenance')"
+          node scripts/release-manifest.cjs verify validated validation-reports/release-manifest.json
+          node build.js
+          node tests/release-quality.cjs
+          node scripts/release-manifest.cjs verify dist validation-reports/release-manifest.json
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload verified static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: validated
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

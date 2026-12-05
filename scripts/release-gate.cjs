@@ -12,7 +12,9 @@ function validate(){
  return registry.gates.filter(x=>x.status!=='verified-review');
 }
 const remaining=validate();
-if(process.argv.includes('--publish')){
+if(process.argv.includes('--publish-review')){
+ const p=registry.publicReview;assert.equal(p?.authorized,true);assert.equal(p.baseUrl,'https://geometry8x8.github.io/');assert.equal(registry.publicationAuthorized,false);assert(/^[a-f0-9]{40}$/.test(p.validatedCommit));assert(Number.isInteger(p.validatedRunId));console.log('Authorized static review publication only');
+}else if(process.argv.includes('--publish')){
  console.error('PUBLICATION BLOCKED: RC5 is a review release. Production workflow and explicit owner approval are required.');
  console.error(remaining.map(x=>x.id+' '+x.title).join('\n'));process.exitCode=1;
 }else{

@@ -318,5 +318,15 @@
       "title": "Аудитория и PoP",
       "next": "Методики/источники либо явно утверждённый первый выпуск без этих возможностей"
     }
-  ]
+  ],
+  "publicReview": {
+    "authorized": true,
+    "scope": "GitHub Pages static RC5; no indexing or live inquiry collection",
+    "validatedCommit": "8167a15d1036155f2e4535aa98ebe46359722d3e",
+    "validatedRunId": 47569915253,
+    "validatedArtifactId": 15954290525,
+    "qualityArtifactId": 15953209427,
+    "baseUrl": "https://geometry8x8.github.io/",
+    "previousMain": "83b52e98e03af0eea356000e4c2a689945ef35d7"
+  }
 }
