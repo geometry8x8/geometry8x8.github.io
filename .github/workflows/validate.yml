@@ -35,3 +35,5 @@ jobs:
           GMTR_TEST_VIDEO: /tmp/gmtr-test.webm
           GMTR_TEST_VIDEO_MP4: /tmp/gmtr-test.mp4
         run: node tests/browser.cjs
+      - name: Browser-to-API synthetic inquiry test
+        run: node tests/inquiry-browser.cjs
