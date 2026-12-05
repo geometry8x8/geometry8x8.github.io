@@ -40,12 +40,12 @@ export function createCityMap(host,{onSelect,onStatus,label}){
    L.polygon(active.sector.map(([lon,lat])=>[lat,lon]),{color:'#e93b48',weight:2,fillOpacity:.27,dashArray:active.estimated?'5 4':null,interactive:false}).addTo(sectors);
   }
  }
- function fitNow(items){if(!map||!items.length)return;map.fitBounds(bounds(items),{padding:[36,36],maxZoom:15,animate:false});}
- function focusNow(row){if(!map)return;map.setView(at(row),Math.max(18,map.getZoom()),{animate:false});}
+ function fitNow(items){if(!map||!items.length)return;map.stop();map.fitBounds(bounds(items),{padding:[36,36],maxZoom:15,animate:false});}
+ function focusNow(row){if(!map)return;map.stop();map.setView(at(row),Math.max(18,map.getZoom()),{animate:false});}
  function init(){
   if(map)return;
   if(!window.L){report('mapError');return;}
-  map=L.map(host,{zoomControl:false,scrollWheelZoom:true,minZoom:3,maxZoom:19,attributionControl:true,keyboard:true});
+  map=L.map(host,{zoomControl:false,scrollWheelZoom:true,zoomAnimation:false,minZoom:3,maxZoom:19,attributionControl:true,keyboard:true});
   map.attributionControl.setPrefix(false);
   map.setView([42.8746,74.5698],12);
   tiles=L.tileLayer(TILE_URL,{maxZoom:19,attribution:TILE_ATTR,referrerPolicy:'strict-origin-when-cross-origin',updateWhenIdle:true,keepBuffer:1});

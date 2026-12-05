@@ -36,8 +36,9 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.waitForFunction(()=>document.querySelector('#geo-list').scrollTop>0);
   await page.locator('#geo-map').hover({position:{x:180,y:180}});
   const before=await page.locator('#geo-map .leaflet-tile').first().getAttribute('src');
+  const beforeZoom=Number(new URL(before).pathname.split('/')[1]);
   await page.mouse.wheel(0,-480);
-  await page.waitForFunction(old=>[...document.querySelectorAll('#geo-map .leaflet-tile')].some(t=>t.src!==old),before);
+  await page.waitForFunction(z=>[...document.querySelectorAll('#geo-map .leaflet-tile')].some(t=>Number(new URL(t.src).pathname.split('/')[1])>z),beforeZoom);
 
   await page.locator('#geo-city').selectOption('Бишкек');
   assert.equal(await page.locator('.geo-row').count(),24);
