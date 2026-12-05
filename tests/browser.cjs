@@ -25,6 +25,15 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
   assert(await page.locator('#inquiry-send').isHidden());
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
+  assert.equal(await page.locator('#motion').count(),0);assert(await page.locator('#showcase-play').isVisible());assert(await page.locator('#updates').isHidden());
+  await page.locator('#showcase-play').click();assert.equal(await page.locator('#showcase-play').getAttribute('aria-pressed'),'true');await page.locator('#showcase-play').click();
+  await page.locator('#headline').click();await page.mouse.move(100,400);
+  await page.evaluate(()=>window.scrollTo({top:1400,behavior:'instant'}));await page.waitForFunction(()=>document.querySelector('#header-shell').dataset.hidden==='true');
+  await page.locator('#back-top').waitFor({state:'visible'});
+  await page.evaluate(()=>window.scrollTo({top:1200,behavior:'instant'}));await page.waitForFunction(()=>document.querySelector('#header-shell').dataset.hidden==='false');
+  await page.evaluate(()=>window.scrollTo({top:1600,behavior:'instant'}));await page.waitForFunction(()=>document.querySelector('#header-shell').dataset.hidden==='true');
+  await page.mouse.move(200,2);await page.waitForFunction(()=>document.querySelector('#header-shell').dataset.hidden==='false');
+  await page.locator('#back-top').click();await page.waitForFunction(()=>scrollY<2);assert(await page.locator('#back-top').isHidden());
   assert.equal(await page.locator('#stats-surfaces').innerText(),'38');
   assert.equal(await page.locator('#stats-locations').innerText(),'31');
   assert.equal(await page.locator('#stats-cities').innerText(),'3');
@@ -140,10 +149,10 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.locator('#placement button[data-open]').click();assert(await page.locator('#brief').isVisible());await page.locator('#brief .close').click();
   assert(!(await page.locator('#creative-check').isVisible()));
   assert(!(await page.locator('#video-transport').isVisible()));
-  await page.locator('#theme').click();const theme=await page.locator('body').getAttribute('data-theme');
-  await page.locator('#language').click();await page.locator('[data-lang=ky]').click();
+  await page.locator('#theme').focus();await page.locator('#theme').click();const theme=await page.locator('body').getAttribute('data-theme');
+  await page.locator('#language').focus();await page.locator('#language').click();await page.locator('[data-lang=ky]').click();
   assert.equal(await page.locator('html').getAttribute('lang'),'ky');assert.equal(new URL(page.url()).pathname,'/ky/');assert.equal(await page.locator('#geo-picked').innerText().then(x=>x.includes('2')),true);
-  await page.locator('#language').click();await page.locator('[data-lang=en]').click();
+  await page.locator('#language').focus();await page.locator('#language').click();await page.locator('[data-lang=en]').click();
   assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(new URL(page.url()).pathname,'/en/');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.lang==='en');
@@ -154,14 +163,16 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+width);
   }
   await page.setViewportSize({width:390,height:850});
-  await page.locator('#menu-toggle').click();
+  await page.evaluate(()=>window.scrollTo({top:1500,behavior:'instant'}));
+  await page.evaluate(()=>window.scrollTo({top:1250,behavior:'instant'}));
+  await page.locator('#menu-toggle').focus();await page.locator('#menu-toggle').click();
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'true');
   await page.locator('#site-nav a[href="#formats"]').click();
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
-  await page.locator('#menu-toggle').click();await page.keyboard.press('Escape');
+  await page.locator('#menu-toggle').focus();await page.locator('#menu-toggle').click();await page.keyboard.press('Escape');
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
   for(const lang of ['ru','ky','en']){
-   await page.locator('#language').click();await page.locator('[data-lang='+lang+']').click();
+   await page.locator('#language').focus();await page.locator('#language').click();await page.locator('[data-lang='+lang+']').click();
    assert.equal(await page.locator('#faq-1 summary span').first().innerText(),{ru:'Сколько стоит размещение рекламы?',ky:'Жарнама жайгаштыруу канча турат?',en:'How much does advertising cost?'}[lang]);
    await page.setViewportSize({width:1440,height:900});
    assert(await page.evaluate(()=>[...document.querySelectorAll('.section-title h2')].every(h=>h.scrollWidth<=h.clientWidth+1)));
@@ -170,7 +181,7 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   }
   await page.locator('#legal-link').click();
   await page.waitForURL('**/en/legal/');await page.waitForSelector('#legal-nav a');
-  await page.locator('#menu-toggle').click();assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');
+  await page.locator('#menu-toggle').focus();await page.locator('#menu-toggle').click();assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');
   assert.equal(await page.locator('#legal-nav a').count(),6);
   await page.locator('#legal-nav a[href="#terms"]').click();
   await page.waitForFunction(()=>document.querySelector('#legal-title').textContent==='Terms of use');

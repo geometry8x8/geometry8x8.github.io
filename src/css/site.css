@@ -155,3 +155,24 @@ body{min-height:100vh}.head{z-index:30}.head nav a:focus-visible{outline:2px sol
 .locale-links{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px}.locale-links a{color:var(--muted);text-decoration:underline;text-underline-offset:4px}.locale-links a[aria-current=page]{color:var(--ink);font-weight:700;text-decoration-color:var(--red)}.legal-center>.locale-links{margin-top:24px}
 
 .inquiry-contact{border:1px solid var(--line);padding:14px;display:grid;gap:12px;min-width:0;margin:0}.inquiry-contact[hidden]{display:none}.inquiry-contact legend{font-weight:700;padding:0 6px}.inquiry-contact .inquiry-consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-size:13px}.inquiry-consent input{width:18px;height:18px;flex:none;accent-color:var(--red)}.inquiry-trap{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+
+/* RC UI polish: the original header stays in normal flow, sticky shell has no height jump. */
+.header-shell{position:sticky;top:0;z-index:1100;background:var(--bg);transition:transform .28s cubic-bezier(.22,.75,.22,1);box-shadow:0 8px 24px #0000000d}
+.header-shell[data-hidden=true]{transform:translateY(calc(-100% - 6px));pointer-events:none}
+.header-shell[data-hidden=true]:focus-within{transform:none;pointer-events:auto}
+html{scroll-padding-top:calc(var(--header-height,0px) + 8px)}
+body.map-locked .header-shell,body.preview-locked .header-shell{visibility:hidden;pointer-events:none}
+.back-top{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));z-index:900;width:50px;height:50px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);box-shadow:0 6px 24px #0003;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.back-top[hidden],body.map-locked .back-top,body.preview-locked .back-top,body:has(dialog[open]) .back-top{display:none}
+.back-top:hover{background:var(--red);border-color:var(--red);color:#fff;transform:translateY(-2px)}
+.back-top:active{transform:translateY(0)}
+#updates[hidden]{display:none}
+.updates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.update-card{min-width:0;display:flex;flex-direction:column;gap:18px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-top:2px solid var(--red);padding:clamp(18px,2.6vw,32px)}
+.update-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;justify-content:space-between}
+.update-meta time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.update-card h3{font-size:clamp(22px,2.4vw,34px);overflow-wrap:anywhere}
+.update-card p{color:var(--muted);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:1100px){.head .nav{max-height:calc(100dvh - var(--header-height,70px) - 24px);overflow-y:auto;overscroll-behavior:contain}}
+@media(max-width:720px){.updates-grid{grid-template-columns:1fr}.back-top{right:max(12px,env(safe-area-inset-right));bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px));width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){.header-shell,.back-top{transition:none!important}}

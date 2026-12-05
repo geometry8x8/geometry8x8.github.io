@@ -1,3 +1,5 @@
+import {initSmartHeader} from './smart-header.mjs';
+import {renderUpdateCards} from './updates.mjs';
 import {createLocaleRoutes, collectTranslations, applyMetadata, assetUrl} from './locale-routes.mjs';
 import {renderCreativeGuide} from './creative-guide.mjs';
 import {createCompare} from './compare.mjs';
@@ -5,7 +7,7 @@ import {createSurfaceLinks, buildSurfaceUrl} from './surface-links.mjs';
 import {createCampaignBuilder} from './campaign-builder.mjs';
 import {createCreativeMedia, checkCreative} from './creative-media.mjs';
 import {initShowcase} from './hero-showcase.mjs';
-import {texts,modes,formats,photos} from './content.mjs';
+import {texts,modes,formats,photos,updates} from './content.mjs';
 import {loadInventory} from './inventory.mjs';
 import {initMobileMenu} from './mobile-menu.mjs';
 let geoRows=[], inventoryError=false;
@@ -15,6 +17,7 @@ import {screenTypes,locations} from './studio-data.mjs';
 import {createCityMap} from './city-map.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const mobileMenu=initMobileMenu($('.head'));
+const smartHeader=initSmartHeader($('#header-shell'),$('#back-top'));
 $('#stats-surfaces').textContent=inventoryError?'—':geoRows.length;
 $('#stats-locations').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.lat+','+x.lon)).size;
 $('#stats-cities').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.city)).size;
@@ -24,28 +27,28 @@ $('#stats-cities').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.cit
 const dictionary=new Map(texts.map(x=>[x[0],x]));const langIndex={ru:0,ky:1,en:2};
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}},write=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const localeRoutes=createLocaleRoutes('home');
-let language=localeRoutes.language(),theme=read('gmtr-theme'),mode='a',format=0,pin=0,paused=read('gmtr-motion')==='paused';
+let language=localeRoutes.language(),theme=read('gmtr-theme'),mode='a',format=0,pin=0;
 if(!(language in langIndex))language='ru';if(!['night','day'].includes(theme))theme=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';
 const pick=a=>a[langIndex[language]],tr=s=>dictionary.has(s)?pick(dictionary.get(s)):s;
 const {bindings,attrs}=collectTranslations(document.body,dictionary);
 const system=matchMedia('(prefers-color-scheme: dark)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function renderTheme(){document.body.dataset.theme=theme;const b=$('#theme');b.innerHTML=theme==='night'?"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4\"/></svg>":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.5 15.5A9 9 0 0 1 8.5 3.5 9.1 9.1 0 1 0 20.5 15.5Z\"/></svg>";b.setAttribute('aria-label',tr(theme==='night'?'Светлая тема':'Тёмная тема'));b.title=b.getAttribute('aria-label');write('gmtr-theme',theme);}
-function renderMotion(){document.body.dataset.motion=paused||reduced.matches?'paused':'active';document.documentElement.dataset.motion=document.body.dataset.motion;const b=$('#motion');b.textContent=paused||reduced.matches?'▶':'Ⅱ';b.setAttribute('aria-pressed',String(paused||reduced.matches));b.setAttribute('aria-label',tr(paused||reduced.matches?'Включить движение':'Остановить движение'));b.title=b.getAttribute('aria-label');b.disabled=reduced.matches;write('gmtr-motion',paused?'paused':'active');}
+function renderMotion(){const state=reduced.matches?'paused':'active';document.body.dataset.motion=state;document.documentElement.dataset.motion=state;}
 function renderMode(){document.body.classList.remove('mode-a','mode-b','mode-c');document.body.classList.add('mode-a');$('#headline').innerHTML=pick(modes.a[0]);$('#subline').textContent=pick(modes.a[1]);showcase.localize(language);}
 function renderFormat(){let f=formats[format];$$('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.format===format)));$('#format-title').textContent=pick(f[0]);$('#format-tag').textContent=pick(f[1]);$('#format-text').textContent=pick(f[2]);$('#format-img').src=photos[format];$('#format-img').alt=pick(f[0]);}
 function renderPin(){renderGeo();}
-function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));applyMetadata('home',language);localeRoutes.links(language);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();campaign.refresh();compare.localize();surfaceLinks.localize();write('gmtr-language',language);}
+function renderLanguage(){document.documentElement.lang=language;mobileMenu.localize(language);renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));applyMetadata('home',language);localeRoutes.links(language);renderMode();renderFormat();renderPin();renderUpdateCards($('#updates'),updates,language);smartHeader.localize(tr);renderMotion();renderTheme();renderPreview();campaign.refresh();compare.localize();surfaceLinks.localize();write('gmtr-language',language);}
 const languageButton=$('#language'),languageMenu=$('#language-menu');
 function renderLangControl(){const b=$('[data-lang="'+language+'"]');languageButton.innerHTML=b.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';languageButton.setAttribute('aria-label',tr('Язык')+': '+b.querySelector('span').textContent);$$('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===language)));}
 function closeLang(focus=false){languageMenu.hidden=true;languageButton.setAttribute('aria-expanded','false');if(focus)languageButton.focus()}
 languageButton.addEventListener('click',()=>{if(languageMenu.hidden){languageMenu.hidden=false;languageButton.setAttribute('aria-expanded','true');$('[data-lang="'+language+'"]').focus()}else closeLang()});
 $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{language=b.dataset.lang;localeRoutes.navigate(language);renderLanguage();closeLang(true)}));document.addEventListener('click',e=>{if(!e.target.closest('.language-wrap'))closeLang()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!languageMenu.hidden)closeLang(true)});
-$('#theme').addEventListener('click',()=>{theme=theme==='night'?'day':'night';renderTheme()});reduced.addEventListener('change',renderMotion);$('#motion').addEventListener('click',()=>{paused=!paused;renderMotion()});
+$('#theme').addEventListener('click',()=>{theme=theme==='night'?'day':'night';renderTheme()});reduced.addEventListener('change',renderMotion);
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;renderMode()}));$$('[data-format]').forEach(b=>b.addEventListener('click',()=>{format=+b.dataset.format;renderFormat()}));$$('[data-pin]').forEach(b=>b.addEventListener('click',()=>{pin=+b.dataset.pin;renderPin()}));
 const dlg=$('#brief');
 const campaign=createCampaignBuilder({dialog:dlg,tr,getLanguage:()=>language,getSurfaces:()=>geoRows.filter(x=>geoPicked.has(x.id)).map(x=>({id:x.id,label:geoLine(x)})),getCreative:()=>{const m=media.metadata();return m?{w:m.w,h:m.h,duration:m.duration,kind:m.kind}:null;},onMap:()=>$('#network').scrollIntoView({block:'start'}),onStudio:()=>$('#preview').scrollIntoView({block:'start'})});
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>{let v=b.dataset.open?tr(b.dataset.open):'';if(b.id==='format-cta')v=pick(formats[format][0]);if(b.id==='pin-cta')v=pick(formats[[1,0,2][pin]][0]);campaign.open(b,{goal:v});}));
-const showcase=initShowcase($('#hero-showcase'),{formats,photos,onExplore:index=>{format=index;renderFormat();},motionAllowed:()=>!paused&&!reduced.matches});
+const showcase=initShowcase($('#hero-showcase'),{formats,photos,onExplore:index=>{format=index;renderFormat();},motionAllowed:()=>!reduced.matches});
 const file=$('#preview-file'),img=$('#preview-image'),device=$('#preview-device'),stage=$('#preview-stage'),sourceFrame=document.createElement("canvas");
 let previewIndex=0,fullFallback=false,view='model',locationIndex=0;
 const getText=(ru,ky,en)=>pick([ru,ky,en]);

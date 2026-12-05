@@ -1260,6 +1260,21 @@
       "Тестовая заявка уже принята. Измените параметры для нового запроса.",
       "Сыноо сурамы кабыл алынган. Жаңы сурам үчүн параметрлерди өзгөртүңүз.",
       "This test inquiry was accepted. Change the parameters to create a new request."
+    ],
+    [
+      "Наверх",
+      "Жогору",
+      "Back to top"
+    ],
+    [
+      "Что нового в сети.",
+      "Тармактагы жаңылыктар.",
+      "What's new in the network."
+    ],
+    [
+      "Новые локации, форматы и возможности для рекламодателей.",
+      "Жаңы локациялар, форматтар жана жарнама берүүчүлөр үчүн мүмкүнчүлүктөр.",
+      "New locations, formats and opportunities for advertisers."
     ]
   ],
   "modes": {
@@ -1398,5 +1413,6 @@
         "Legal information for GEOMETRY: privacy, terms of use and creative material guidelines. Draft documents."
       ]
     }
-  }
+  },
+  "updates": []
 }

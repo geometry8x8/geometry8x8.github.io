@@ -27,7 +27,7 @@ function localizeBody(body,dictionary,i){
   return '<!--i18n:'+marker(key)+'-->'+escape(v[i]);
  });
 }
-function render(template,kind,lang,relativeRoot,data,legalContent,stats,cfg,legacy=false){
+function render(template,kind,lang,relativeRoot,data,legalContent,stats,cfg,legacy=false,updateMarkup){
  const i=langs.indexOf(lang),dictionary=new Map(data.texts.map(x=>[x[0],x])),m=data.seo[kind];
  let h=template.replace(/<html lang="ru">/i,'<html lang="'+lang+'">');
  let head=meta('robots',cfg.index&&!legacy?'index, follow':'noindex, follow')+meta('description',m.description[i])+meta('og:type','website',true)+meta('og:site_name','GEOMETRY',true)+meta('og:title',m.title[i],true)+meta('og:description',m.description[i],true)+meta('og:locale',{ru:'ru_KG',ky:'ky_KG',en:'en_US'}[lang],true)+meta('twitter:card','summary')+meta('twitter:title',m.title[i])+meta('twitter:description',m.description[i]);
@@ -46,6 +46,7 @@ function render(template,kind,lang,relativeRoot,data,legalContent,stats,cfg,lega
  const split=h.indexOf('<body');let prefix=h.slice(0,split),body=h.slice(split);
  body=localizeBody(body,dictionary,i);
  if(kind==='home'){
+  if(data.updates.length){body=body.replace('id="updates" hidden','id="updates"').replace('id="updates-grid" class="updates-grid"></div>','id="updates-grid" class="updates-grid">'+updateMarkup(data.updates,lang)+'</div>');}
   body=body.replace(/(<h1 id="headline">)[\s\S]*?<\/h1>/,(_,p)=>p+data.modes.a[0][i]+'</h1>');
   for(const [key,value] of Object.entries(stats))body=body.replace('id="stats-'+key+'">—','id="stats-'+key+'">'+value);
  }else{
@@ -60,12 +61,12 @@ function render(template,kind,lang,relativeRoot,data,legalContent,stats,cfg,lega
  h=h.replace(/data-locale-link="(ru|ky|en)" href="[^"]*"/g,(_,l)=>'data-locale-link="'+l+'" href="'+relativeRoot+route(l)+'"');
  return h;
 }
-function generate({src,dist,content,legalContent,rows}){
+function generate({src,dist,content,legalContent,rows,updateMarkup}){
  const cfg=config(),stats={surfaces:rows.length,locations:new Set(rows.map(r=>r.lat+','+r.lon)).size,cities:new Set(rows.map(r=>r.city)).size};
  const templates={home:fs.readFileSync(path.join(src,'index.html'),'utf8'),legal:fs.readFileSync(path.join(src,'legal/index.html'),'utf8')};
  function write(file,h){const p=path.join(dist,file);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,h);}
- for(const l of langs)for(const kind of ['home','legal'])write(l+'/'+(kind==='legal'?'legal/':'')+'index.html',render(templates[kind],kind,l,kind==='legal'?'../../':'../',content,legalContent,stats,cfg));
- for(const kind of ['home','legal'])write(kind==='legal'?'legal/index.html':'index.html',render(templates[kind],kind,'ru',kind==='legal'?'../':'./',content,legalContent,stats,cfg,true));
+ for(const l of langs)for(const kind of ['home','legal'])write(l+'/'+(kind==='legal'?'legal/':'')+'index.html',render(templates[kind],kind,l,kind==='legal'?'../../':'../',content,legalContent,stats,cfg,false,updateMarkup));
+ for(const kind of ['home','legal'])write(kind==='legal'?'legal/index.html':'index.html',render(templates[kind],kind,'ru',kind==='legal'?'../':'./',content,legalContent,stats,cfg,true,updateMarkup));
  // In review mode the crawler can see the noindex directive. robots.txt is not access control.
  write('robots.txt','User-agent: *\nAllow: /\n'+(cfg.index?'Sitemap: '+new URL('sitemap.xml',cfg.base).href+'\n':''));
  if(cfg.index){

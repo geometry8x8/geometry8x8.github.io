@@ -1,9 +1,11 @@
+import {initSmartHeader} from './smart-header.mjs';
 import {createLocaleRoutes, collectTranslations, applyMetadata} from './locale-routes.mjs';
 import {initMobileMenu} from './mobile-menu.mjs';
 import {texts} from './content.mjs';
 import {legalContent} from './legal-content.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const mobileMenu=initMobileMenu($('.head'));
+const smartHeader=initSmartHeader($('#header-shell'),$('#back-top'));
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const langs={ru:0,ky:1,en:2},dictionary=new Map(texts.map(x=>[x[0],x]));
@@ -13,7 +15,7 @@ let theme=get('gmtr-theme');if(!['day','night'].includes(theme))theme=matchMedia
 const pick=a=>a[langs[language]],tr=x=>dictionary.has(x)?pick(dictionary.get(x)):x;
 const {bindings:nodes,attrs}=collectTranslations(document.body,dictionary);
 function render(){
- document.documentElement.lang=language;document.body.dataset.theme=theme;mobileMenu.localize(language);
+ document.documentElement.lang=language;document.body.dataset.theme=theme;mobileMenu.localize(language);smartHeader.localize(tr);
  for(const [node,key] of nodes)node.nodeValue=tr(key);for(const [el,attr,key] of attrs)el.setAttribute(attr,tr(key));localeRoutes.links(language);applyMetadata('legal',language);
  const b=$('#language'),current=$('[data-lang="'+language+'"]');
  b.innerHTML=current.querySelector('svg').outerHTML+'<span>'+language.toUpperCase()+'</span><span class="chevron">⌄</span>';

@@ -15,6 +15,8 @@ jobs:
         with:
           node-version: 24
       - run: node build.js
+      - name: Validate updates module
+        run: node tests/updates.cjs
       - name: Inquiry API integration test
         run: node tests/inquiry-api.cjs
       - uses: actions/upload-artifact@v4
