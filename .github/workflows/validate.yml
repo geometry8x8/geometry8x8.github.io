@@ -8,20 +8,20 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: node build.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-website-review
+          path: dist/
       - name: Install browser test tools
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: node tests/browser.cjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: geometry-website-review
-          path: dist/
