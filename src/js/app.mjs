@@ -9,6 +9,9 @@ import {screenTypes,locations} from './studio-data.mjs';
 import {createCityMap} from './city-map.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const mobileMenu=initMobileMenu($('.head'));
+$('#stats-surfaces').textContent=inventoryError?'—':geoRows.length;
+$('#stats-locations').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.lat+','+x.lon)).size;
+$('#stats-cities').textContent=inventoryError?'—':new Set(geoRows.map(x=>x.city)).size;
 
 
 

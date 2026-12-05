@@ -21,6 +21,10 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
+  assert.equal(await page.locator('#stats-surfaces').innerText(),'38');
+  assert.equal(await page.locator('#stats-locations').innerText(),'31');
+  assert.equal(await page.locator('#stats-cities').innerText(),'3');
+  assert(!(await page.locator('.mobile-campaign').isVisible()));
   await page.locator('#showcase-next').click();
   await page.waitForFunction(()=>document.querySelector('#hero-showcase').dataset.activeSlide==='1');
   await page.waitForTimeout(950);

@@ -75,3 +75,5 @@ body{min-height:100vh}.head{z-index:30}.head nav a:focus-visible{outline:2px sol
 }
 @media(max-width:380px){.head{gap:5px}.head .preferences{gap:3px}.head .preferences #language{min-width:0;padding:4px 5px;gap:4px}.head .preferences #language svg{width:20px;height:14px}.head .preferences #theme{min-width:38px;width:38px}.head .brand img{width:100px}}
 @media(prefers-reduced-motion:reduce){.menu-lines i,.head .nav{transition:none!important}}
+
+@media(min-width:1101px){.head .nav .mobile-campaign{display:none}}

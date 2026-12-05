@@ -2,6 +2,7 @@
 export function initShowcase(root,{formats,photos,onExplore,motionAllowed}){
  const track=root.querySelector('.showcase-track'), originals=[...track.children], dots=[...root.querySelectorAll('[data-slide]')], prev=root.querySelector('#showcase-prev'),next=root.querySelector('#showcase-next'),play=root.querySelector('#showcase-play'),link=root.querySelector('.showcase-link');
  const n=originals.length;
+ originals.forEach((slide,i)=>{if(photos[i])slide.querySelector('img').src=photos[i];});
  const clone=(el)=>{const c=el.cloneNode(true);c.setAttribute('aria-hidden','true');return c;};
  track.prepend(clone(originals[n-1]));track.append(clone(originals[0]));
  let current=0,pos=1,busy=false,manualPause=false,hover=false,focused=false,inView=false,lang=0,settle=null;
