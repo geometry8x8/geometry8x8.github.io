@@ -1,0 +1,68 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../dist');
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{
+ let p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ if(p!==root&&!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+ if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');
+ if(!fs.existsSync(p)){res.writeHead(404).end();return;}
+ res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(res);
+});
+const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=','base64');
+(async()=>{
+ let browser;
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ try{
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
+  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
+  await page.locator('#geo-map').scrollIntoViewIfNeeded();
+  await page.waitForSelector('.gmtr-map-marker');
+  assert(await page.locator('.leaflet-container').count()===1);
+  await page.locator('#geo-city').selectOption('Бишкек');
+  assert.equal(await page.locator('.geo-row').count(),24);
+  await page.locator('#geo-city').selectOption('Балыкчы');
+  assert.equal(await page.locator('.geo-row').count(),2);
+  await page.locator('.geo-row').first().click();
+  await page.waitForSelector('.leaflet-overlay-pane path');
+  assert(!/Азимут|Направление \(реестр\)/.test(await page.locator('#geo-detail').innerText()));
+  await page.locator('#geo-detail .primary').click();
+  assert((await page.locator('#geo-picked').innerText()).includes('1'));
+  await page.locator('#geo-brief').click();assert(await page.locator('#brief').isVisible());
+  const download=page.waitForEvent('download');
+  await page.locator('#form button[type=submit]').click();
+  const d=await download, file=await d.path();
+  assert((await fs.promises.readFile(file,'utf8')).includes('Балыкчы'));
+  await page.locator('#brief .close').click();
+  await page.locator('#preview-file').setInputFiles({name:'test.png',mimeType:'image/png',buffer:tile});
+  await page.waitForFunction(()=>document.querySelector('#preview-status').textContent.length>0);
+  await page.locator('[data-view=real]').click();
+  assert.equal(await page.locator('#photo-overlays canvas').count(),2);
+  await page.locator('#theme').click();const theme=await page.locator('body').getAttribute('data-theme');
+  await page.locator('#language').click();await page.locator('[data-lang=ky]').click();
+  assert.equal(await page.locator('html').getAttribute('lang'),'ky');
+  await page.locator('#language').click();await page.locator('[data-lang=en]').click();
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.documentElement.lang==='en');
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+  for(const width of [320,390,768,1440]){
+   await page.setViewportSize({width,height:850});
+   await page.waitForTimeout(80);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+width);
+  }
+  await page.locator('#legal-link').click();
+  await page.waitForURL('**/legal/');await page.waitForSelector('#legal-nav a');
+  assert.equal(await page.locator('#legal-nav a').count(),6);
+  await page.locator('#legal-nav a[href="#terms"]').click();
+  await page.waitForFunction(()=>document.querySelector('#legal-title').textContent==='Terms of use');
+  await page.locator('#legal-back').click();await page.waitForURL('**/#top');
+  assert.deepEqual(errors,[]);
+  console.log('Browser smoke test passed: catalog, filter, sector, shortlist, download, creative, locales, theme, layout, legal pages. Tiles are mocked, not a live provider test.');
+ }finally{await browser?.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
