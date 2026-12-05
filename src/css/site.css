@@ -17,3 +17,25 @@ body[data-theme=day]{color-scheme:light;--bg:#f5f3ee;--ink:#191a1d;--paper:#eae7
 
 /* Website 1.0: focus on the approved Urban Future direction. */
 body{min-height:100vh}.head{z-index:30}.head nav a:focus-visible{outline:2px solid var(--red)}
+
+/* Photo-led hero: real inventory, no abstract mockup. */
+.hero-visual.photo-showcase{background:#17191d;display:flex;flex-direction:column;border-radius:8px;height:clamp(410px,46vw,590px);color:#fff;position:relative}
+.showcase-viewport{flex:1;min-height:0;overflow:hidden;position:relative}
+.showcase-track{height:100%;display:flex;transition:transform .72s cubic-bezier(.22,.75,.22,1);will-change:transform}
+.showcase-track.no-transition{transition:none}
+.showcase-slide{position:relative;margin:0;flex:0 0 100%;height:100%;min-width:0;overflow:hidden;background:#17191d}
+.showcase-slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.showcase-slide:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#0a0b0ddd);pointer-events:none}
+.showcase-slide figcaption{position:absolute;z-index:1;bottom:clamp(12px,3vw,28px);left:clamp(14px,3vw,28px);right:18px;display:grid;gap:8px}
+.showcase-slide figcaption small{font:600 11px/1.2 Arial;letter-spacing:.16em;color:#eee}
+.showcase-slide figcaption strong{font-size:clamp(24px,3.4vw,44px);letter-spacing:-.04em;line-height:1.05;color:#fff}
+.showcase-controls{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#181a1e;min-height:58px}
+.showcase-controls button{background:none;color:#fff;border:1px solid #ffffff35;border-radius:50%;width:40px;height:40px;cursor:pointer;font:600 18px/1 Arial;flex:none}
+.showcase-dots{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0}
+.showcase-dots button{width:26px;height:36px;border:0;border-radius:0;position:relative}
+.showcase-dots button:after{content:"";position:absolute;width:7px;height:7px;left:50%;top:50%;transform:translate(-50%,-50%);background:#a7a8ac;border-radius:50%;transition:width .25s}
+.showcase-dots button[aria-current=true]:after{background:#ff4148;width:21px;border-radius:10px}
+.showcase-link{position:absolute;top:12px;right:12px;z-index:2;padding:10px 14px;color:white;background:#101114c9;border:1px solid #ffffff55;border-radius:4px;font-size:12px;text-decoration:none}
+.showcase-controls button:focus-visible,.showcase-link:focus-visible{outline:2px solid #ff777e;outline-offset:2px}
+@media(max-width:720px){.hero-visual.photo-showcase{height:clamp(290px,75vw,430px)}.showcase-controls{gap:6px;padding:6px 9px}.showcase-controls button{width:36px;height:36px}.showcase-dots button{width:24px}}
+@media(prefers-reduced-motion:reduce){.showcase-track,.showcase-dots button:after{transition:none!important}}

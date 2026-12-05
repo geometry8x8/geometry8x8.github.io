@@ -1,3 +1,4 @@
+import {initShowcase} from './hero-showcase.mjs';
 import {texts,modes,formats,photos} from './content.mjs';
 import {geoRows} from './inventory.mjs';
 import {geoLex} from './map-content.mjs';
@@ -18,7 +19,7 @@ const attrs=[];for(const el of $$('[placeholder],[aria-label],[alt]'))for(const 
 const system=matchMedia('(prefers-color-scheme: dark)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function renderTheme(){document.body.dataset.theme=theme;const b=$('#theme');b.innerHTML=theme==='night'?"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4\"/></svg>":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.5 15.5A9 9 0 0 1 8.5 3.5 9.1 9.1 0 1 0 20.5 15.5Z\"/></svg>";b.setAttribute('aria-label',tr(theme==='night'?'Светлая тема':'Тёмная тема'));b.title=b.getAttribute('aria-label');write('gmtr-theme',theme);}
 function renderMotion(){document.body.dataset.motion=paused||reduced.matches?'paused':'active';document.documentElement.dataset.motion=document.body.dataset.motion;const b=$('#motion');b.textContent=paused||reduced.matches?'▶':'Ⅱ';b.setAttribute('aria-pressed',String(paused||reduced.matches));b.setAttribute('aria-label',tr(paused||reduced.matches?'Включить движение':'Остановить движение'));b.title=b.getAttribute('aria-label');b.disabled=reduced.matches;write('gmtr-motion',paused?'paused':'active');}
-function renderMode(){document.body.classList.remove('mode-a','mode-b','mode-c');document.body.classList.add('mode-'+mode);$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('#headline').innerHTML=pick(modes[mode][0]);$('#subline').textContent=pick(modes[mode][1]);$('#visual-caption').textContent=pick(modes[mode][2]);$('.hero-caption span:last-child').innerHTML='GEOMETRY / URBAN MEDIA<br>'+pick(mode==='b'?['Фото рекламной конструкции','Жарнама конструкциясынын сүрөтү','Advertising installation photo']:['Не изображение объекта сети','Тармактын чыныгы объектиси эмес','Not a real network asset']);}
+function renderMode(){document.body.classList.remove('mode-a','mode-b','mode-c');document.body.classList.add('mode-a');$('#headline').innerHTML=pick(modes.a[0]);$('#subline').textContent=pick(modes.a[1]);showcase.localize(language);}
 function renderFormat(){let f=formats[format];$$('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.format===format)));$('#format-title').textContent=pick(f[0]);$('#format-tag').textContent=pick(f[1]);$('#format-text').textContent=pick(f[2]);$('#format-img').src=photos[format];$('#format-img').alt=pick(f[0]);}
 function renderPin(){renderGeo();}
 function renderLanguage(){document.documentElement.lang=language;renderLangControl();for(const [n,key] of bindings)n.nodeValue=tr(key);for(const [e,a,key] of attrs)e.setAttribute(a,tr(key));document.title=pick(['ГЕОМЕТРИЯ — цифровая наружная реклама','ГЕОМЕТРИЯ — санариптик тышкы жарнама','GEOMETRY — Digital out-of-home advertising']);renderMode();renderFormat();renderPin();renderMotion();renderTheme();renderPreview();write('gmtr-language',language);}
@@ -30,7 +31,7 @@ $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{language=b.dataset.
 $('#theme').addEventListener('click',()=>{theme=theme==='night'?'day':'night';renderTheme()});reduced.addEventListener('change',renderMotion);$('#motion').addEventListener('click',()=>{paused=!paused;renderMotion()});
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;renderMode()}));$$('[data-format]').forEach(b=>b.addEventListener('click',()=>{format=+b.dataset.format;renderFormat()}));$$('[data-pin]').forEach(b=>b.addEventListener('click',()=>{pin=+b.dataset.pin;renderPin()}));
 let opener;const dlg=$('#brief');$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{opener=b;let v=b.dataset.open?tr(b.dataset.open):'';if(b.id==='format-cta')v=pick(formats[format][0]);if(b.id==='pin-cta')v=pick(formats[[1,0,2][pin]][0]);const goal=$('#goal');if(v&&!goal.value.trim())goal.value=v;else if(v&&!goal.value.includes(v)&&goal.value.length+v.length+1<=500)goal.value+='\n'+v;$('#form-status').textContent='';dlg.showModal();goal.focus()}));$('#brief .close').addEventListener('click',()=>dlg.close());dlg.addEventListener('close',()=>opener?.focus());$('#form').addEventListener('submit',e=>{e.preventDefault();const s=[tr('ГЕОМЕТРИЯ — демонстрационный черновик'),tr('Не отправлено. Не коммерческое предложение.'),tr('Задача')+': '+$('#goal').value,tr('Город')+': '+$('#city').value,tr('Период')+': '+$('#period').value,tr('Бюджет')+': '+$('#budget').value,'',geoT('selected'),...geoRows.filter(x=>geoPicked.has(x.id)).map(geoLine)].join('\n');const url=URL.createObjectURL(new Blob(['\ufeff',s],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='geometry-brief-'+language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#form-status').textContent=tr('Черновик подготовлен. Данные не отправлены.')});
-const visual=$('.hero-visual');visual.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||paused||reduced.matches)return;let r=visual.getBoundingClientRect();visual.style.setProperty('--px',((e.clientX-r.left)/r.width-.5)*10+'px');visual.style.setProperty('--py',((e.clientY-r.top)/r.height-.5)*10+'px')});visual.addEventListener('pointerleave',()=>{visual.style.setProperty('--px','0px');visual.style.setProperty('--py','0px')});
+const showcase=initShowcase($('#hero-showcase'),{formats,photos,onExplore:index=>{format=index;renderFormat();},motionAllowed:()=>!paused&&!reduced.matches});
 const file=$('#preview-file'),img=$('#preview-image'),device=$('#preview-device'),stage=$('#preview-stage'),sourceFrame=document.createElement("canvas");
 let previewIndex=0,fullFallback=false,view='model',locationIndex=0;const objectUrls=new Map();
 const getText=(ru,ky,en)=>pick([ru,ky,en]);
@@ -59,7 +60,7 @@ const gcity=$('#geo-city'),gtype=$('#geo-type'),gsearch=$('#geo-search');
 const groupFor=x=>geoRows.filter(y=>y.city===x.city&&y.address===x.address);
 const geoLabel=x=>{const g=groupFor(x);return x.address+(g.length>1?' · '+geoT('surface')+' '+(g.findIndex(y=>y.id===x.id)+1):'');};
 const cityMap=createCityMap($('#geo-map'),{
- onSelect:x=>geoSelect(x,true),
+ onSelect:x=>geoSelect(x,true,true),
  onStatus:status=>{const e=$('#geo-map-status');e.textContent=status?geoT(status):'';e.hidden=!status;},
  label:geoLabel
 });
@@ -95,7 +96,7 @@ function geoList(){
  $('#geo-count').textContent=rows.length+' · '+geoT('surfaces')+' / '+new Set(rows.map(x=>x.lat+','+x.lon)).size+' · '+geoT('locations');
 }
 function geoBasket(){$('#geo-picked').textContent=geoT('selected')+' · '+geoPicked.size;$('#geo-clear').disabled=!geoPicked.size;$('#geo-brief').disabled=!geoPicked.size;const panel=$('#geo-selection'),list=$('#geo-selection-list');panel.hidden=!geoPicked.size;list.replaceChildren();for(const x of geoRows.filter(r=>geoPicked.has(r.id))){const row=gel('div','geo-selected-row');row.append(gel('span','',[x.city,geoLabel(x),geoType(x)].join(' · ')),gbutton('×',()=>geoToggle(x),'icon-button'));row.lastChild.setAttribute('aria-label',geoT('remove')+' '+geoLabel(x));list.append(row);}}
-function geoSelect(x,zoom){geoSel=x.id;geoPlot();if(zoom)cityMap.focus(x);geoDetail();geoList();}
+function geoSelect(x,zoom,reveal=false){geoSel=x.id;geoPlot();if(zoom)cityMap.focus(x);geoDetail();geoList();if(reveal){const list=$('#geo-list'),row=list.querySelector('[aria-pressed=true]');if(row){const a=row.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}}}
 function geoToggle(x){geoPicked.has(x.id)?geoPicked.delete(x.id):geoPicked.add(x.id);geoDetail();geoList();geoBasket();geoPlot();}
 let geoModelId=null;
 function geoModel(x){if(!x.w)return;let i=screenTypes.findIndex(f=>f.id==='kml-'+x.w+'x'+x.h+'-'+x.type);if(i<0){screenTypes.push({id:'kml-'+x.w+'x'+x.h+'-'+x.type,label:[x.type==='Кровля'?'Крышный · KML':'Стела · KML',x.type==='Кровля'?'Чатырдагы · KML':'Стела · KML',x.type==='Кровля'?'Rooftop · KML':'Pylon · KML'],w:x.w,h:x.h});i=screenTypes.length-1;}geoModelId=x.id;view='model';previewIndex=i;renderPreview();$('#preview').scrollIntoView({block:'start'});}
@@ -126,4 +127,6 @@ $('#geo-minus').addEventListener('click',()=>cityMap.zoom(-1));
 $('#geo-fit').addEventListener('click',()=>geoFit());
 $('#geo-clear').addEventListener('click',()=>{geoPicked.clear();geoDetail();geoList();geoBasket();geoPlot();});
 $('#geo-brief').addEventListener('click',()=>{opener=$('#geo-brief');$('#form-status').textContent=geoT('selected')+' · '+geoPicked.size;dlg.showModal();$('#goal').focus();});
+const scrollList=$('#geo-list');
+scrollList.addEventListener('wheel',e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||scrollList.scrollHeight<=scrollList.clientHeight)return;const scale=e.deltaMode===1?16:e.deltaMode===2?scrollList.clientHeight:1;e.preventDefault();scrollList.scrollTop+=e.deltaY*scale;},{passive:false});
 renderTheme();renderLanguage();

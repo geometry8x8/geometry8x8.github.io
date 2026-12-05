@@ -8,7 +8,7 @@
 .city-map .geo-zoom{z-index:500;top:72px;right:14px}
 .geo-map-status{position:absolute;z-index:450;left:10px;right:65px;top:72px;background:var(--paper);color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;pointer-events:none}
 .geo-map-status[hidden]{display:none}
-body[data-theme=night] #geo-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.83) saturate(.65)}
+body[data-theme=night] #geo-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.16) contrast(.84) saturate(.43)}
 #geo-map .leaflet-control-attribution{background:var(--paper);color:var(--muted);font-size:10px;max-width:100%}
 #geo-map .leaflet-control-attribution a{color:var(--ink);text-decoration:underline}
 .gmtr-map-icon{background:transparent;border:0}
@@ -30,3 +30,8 @@ body[data-theme=night] #geo-map .leaflet-tile-pane{filter:invert(1) hue-rotate(1
 .city-shell:fullscreen #geo-map,.city-shell.map-expanded #geo-map{height:clamp(280px,calc(100dvh - 210px),1000px)}
 @media(max-width:850px){#geo-map{height:clamp(320px,65vw,440px)}.city-shell:fullscreen #geo-map,.city-shell.map-expanded #geo-map{height:55dvh}}
 @media(max-width:430px){.city-map .geo-zoom,.geo-map-status{top:76px}}
+
+/* Independent scroll surfaces and full-height desktop catalog. */
+.geo-list{overscroll-behavior-y:contain;scrollbar-gutter:stable;touch-action:pan-y}
+@media(min-width:851px){.city-side{position:relative;min-height:0;height:0;min-height:100%;overflow:hidden}.city-side #geo-detail{flex:0 1 auto;min-height:84px;max-height:56%;overflow:auto;overscroll-behavior:contain}.city-side .geo-list{flex:1 1 0;max-height:none;min-height:0;overflow-y:auto}}
+#geo-map{overscroll-behavior:contain}

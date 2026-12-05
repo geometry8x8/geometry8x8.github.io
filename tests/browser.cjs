@@ -21,9 +21,24 @@ const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
   await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelectorAll('.geo-row').length===38);
+  await page.locator('#showcase-next').click();
+  await page.waitForFunction(()=>document.querySelector('#hero-showcase').dataset.activeSlide==='1');
+  await page.waitForTimeout(950);
+  await page.locator('[data-slide="2"]').click();
+  await page.waitForFunction(()=>document.querySelector('#hero-showcase').dataset.activeSlide==='2');
+  await page.waitForTimeout(950);
+  await page.locator('#showcase-next').click();
+  await page.waitForFunction(()=>document.querySelector('#hero-showcase').dataset.activeSlide==='0');
   await page.locator('#geo-map').scrollIntoViewIfNeeded();
   await page.waitForSelector('.gmtr-map-marker');
   assert(await page.locator('.leaflet-container').count()===1);
+  await page.locator('#geo-list').hover();await page.mouse.wheel(0,320);
+  await page.waitForFunction(()=>document.querySelector('#geo-list').scrollTop>0);
+  await page.locator('#geo-map').hover({position:{x:180,y:180}});
+  const before=await page.locator('#geo-map .leaflet-tile').first().getAttribute('src');
+  await page.mouse.wheel(0,-480);
+  await page.waitForFunction(old=>[...document.querySelectorAll('#geo-map .leaflet-tile')].some(t=>t.src!==old),before);
+
   await page.locator('#geo-city').selectOption('Бишкек');
   assert.equal(await page.locator('.geo-row').count(),24);
   await page.locator('#geo-city').selectOption('Балыкчы');

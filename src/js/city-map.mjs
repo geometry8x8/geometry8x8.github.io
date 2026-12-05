@@ -45,7 +45,7 @@ export function createCityMap(host,{onSelect,onStatus,label}){
  function init(){
   if(map)return;
   if(!window.L){report('mapError');return;}
-  map=L.map(host,{zoomControl:false,scrollWheelZoom:false,minZoom:3,maxZoom:19,attributionControl:true,keyboard:true});
+  map=L.map(host,{zoomControl:false,scrollWheelZoom:true,minZoom:3,maxZoom:19,attributionControl:true,keyboard:true});
   map.attributionControl.setPrefix(false);
   map.setView([42.8746,74.5698],12);
   tiles=L.tileLayer(TILE_URL,{maxZoom:19,attribution:TILE_ATTR,referrerPolicy:'strict-origin-when-cross-origin',updateWhenIdle:true,keepBuffer:1});
